@@ -1,0 +1,10 @@
+{
+  "name": "default",
+  "steps": [
+    {
+      "id": "greet",
+      "action": "echo",
+      "message": "Hello from flowline!"
+    }
+  ]
+}
