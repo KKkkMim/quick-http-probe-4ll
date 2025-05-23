@@ -1,0 +1,41 @@
+"""JSON configuration loading for Flowline workflows."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from .errors import ConfigError, ValidationError
+from .models import Workflow
+
+DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "default.json"
+
+
+def parse_workflow(data: Any, *, source: str = "<memory>") -> Workflow:
+    """Validate a decoded JSON object and build a :class:`Workflow`."""
+    try:
+        return Workflow.from_dict(data)
+    except ValidationError as exc:
+        raise ValidationError(f"invalid workflow in {source}: {exc}") from exc
+
+
+def load_workflow(path: str | Path) -> Workflow:
+    """Read and validate a workflow JSON file."""
+    config_path = Path(path)
+    try:
+        raw = config_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ConfigError(f"cannot read config '{config_path}': {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise ConfigError(f"config '{config_path}' is not valid UTF-8: {exc}") from exc
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ConfigError(f"invalid JSON in '{config_path}': {exc}") from exc
+    return parse_workflow(data, source=str(config_path))
+
+
+def load_default_workflow() -> Workflow:
+    """Load the bundled ``config/default.json`` workflow."""
+    return load_workflow(DEFAULT_CONFIG_PATH)
