@@ -1,0 +1,22 @@
+{
+  "name": "hello-context",
+  "steps": [
+    {
+      "id": "define_greeting",
+      "action": "set",
+      "key": "greeting",
+      "value": "Hello"
+    },
+    {
+      "id": "define_target",
+      "action": "set",
+      "key": "target",
+      "value": "flowline"
+    },
+    {
+      "id": "say_hello",
+      "action": "echo",
+      "message": "{greeting}, {target}!"
+    }
+  ]
+}
