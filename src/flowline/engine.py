@@ -47,3 +47,22 @@ class SequentialExecutor:
             output = self._execute_step(step, context)
             results.append(StepResult(step_id=step.id, action=step.action, output=output))
         return RunResult(workflow_name=workflow.name, step_results=tuple(results), context=context)
+
+    def _execute_step(self, step: Step, context: dict[str, Any]) -> str:
+        try:
+            if step.action == "echo":
+                message = str(_resolve(step.message, context))
+                print(message, file=self.output)
+                return message
+            if step.action == "set":
+                assert step.key is not None
+                resolved = _resolve(step.value, context)
+                context[step.key] = resolved
+                if self.verbose:
+                    print(f"[set] {step.key} = {resolved}", file=self.log_output)
+                return str(resolved)
+        except StepExecutionError:
+            raise
+        except Exception as exc:  # pragma: no cover - defensive guard for custom streams
+            raise StepExecutionError(step.id, step.action, str(exc)) from exc
+        raise StepExecutionError(step.id, step.action, f"unsupported action '{step.action}'")
