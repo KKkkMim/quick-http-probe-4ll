@@ -66,3 +66,17 @@ class SequentialExecutor:
         except Exception as exc:  # pragma: no cover - defensive guard for custom streams
             raise StepExecutionError(step.id, step.action, str(exc)) from exc
         raise StepExecutionError(step.id, step.action, f"unsupported action '{step.action}'")
+
+
+def run_workflow(
+    workflow: Workflow,
+    *,
+    output: TextIO | None = None,
+    log_output: TextIO | None = None,
+    initial_context: dict[str, Any] | None = None,
+    verbose: bool = False,
+) -> RunResult:
+    """Convenience wrapper around :class:`SequentialExecutor`."""
+    return SequentialExecutor(output=output, log_output=log_output, verbose=verbose).run(
+        workflow, initial_context=initial_context
+    )
