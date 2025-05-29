@@ -1,0 +1,25 @@
+"""Exception hierarchy for Flowline."""
+
+from __future__ import annotations
+
+
+class FlowlineError(Exception):
+    """Base class for all expected Flowline failures."""
+
+
+class ConfigError(FlowlineError):
+    """Raised when a configuration file cannot be read or parsed."""
+
+
+class ValidationError(FlowlineError):
+    """Raised when workflow or step data does not satisfy the schema."""
+
+
+class StepExecutionError(FlowlineError):
+    """Raised when a workflow step cannot be executed."""
+
+    def __init__(self, step_id: str, action: str, reason: str) -> None:
+        self.step_id = step_id
+        self.action = action
+        self.reason = reason
+        super().__init__(f"step '{step_id}' ({action}) failed: {reason}")
