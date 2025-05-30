@@ -26,3 +26,37 @@ class Step:
     key: str | None = None
     value: Any = None
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.id, str) or not self.id.strip():
+            raise ValidationError("step 'id' must be a non-empty string")
+        if self.action not in SUPPORTED_ACTIONS:
+            raise ValidationError(
+                f"step '{self.id}' has unsupported action '{self.action}'; "
+                f"expected one of {sorted(SUPPORTED_ACTIONS)}"
+            )
+        if self.action == "echo" and not isinstance(self.message, str):
+            raise ValidationError(f"step '{self.id}' requires a string 'message'")
+        if self.action == "set":
+            if not isinstance(self.key, str) or not self.key.strip():
+                raise ValidationError(f"step '{self.id}' requires a non-empty string 'key'")
+
+    @classmethod
+    def from_dict(cls, data: Any) -> Step:
+        if not isinstance(data, dict):
+            raise ValidationError("each step must be a JSON object")
+        unknown = set(data) - {"id", "action", "message", "key", "value"}
+        if unknown:
+            raise ValidationError(
+                f"step contains unknown field(s): {', '.join(sorted(unknown))}"
+            )
+        if "id" not in data:
+            raise ValidationError("step is missing required field 'id'")
+        if "action" not in data:
+            raise ValidationError(f"step '{data['id']}' is missing required field 'action'")
+        return cls(
+            id=data["id"],
+            action=data["action"],
+            message=data.get("message", ""),
+            key=data.get("key"),
+            value=data.get("value"),
+        )
