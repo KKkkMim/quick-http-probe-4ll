@@ -60,3 +60,21 @@ class Step:
             key=data.get("key"),
             value=data.get("value"),
         )
+
+    def to_dict(self) -> dict[str, Any]:
+        result: dict[str, Any] = {"id": self.id, "action": self.action}
+        if self.action == "echo":
+            result["message"] = self.message
+        else:
+            result["key"] = self.key
+            result["value"] = self.value
+        return result
+
+
+@dataclass(frozen=True)
+class Workflow:
+    """An ordered sequence of steps."""
+
+    name: str
+    steps: tuple[Step, ...] = field(default_factory=tuple)
+
