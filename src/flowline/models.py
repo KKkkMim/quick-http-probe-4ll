@@ -78,3 +78,36 @@ class Workflow:
     name: str
     steps: tuple[Step, ...] = field(default_factory=tuple)
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValidationError("workflow 'name' must be a non-empty string")
+        if isinstance(self.steps, (str, bytes)) or not isinstance(self.steps, (tuple, list)):
+            raise ValidationError("workflow 'steps' must be a list")
+        steps = tuple(Step.from_dict(step) if isinstance(step, dict) else step for step in self.steps)
+        for step in steps:
+            if not isinstance(step, Step):
+                raise ValidationError("workflow 'steps' may only contain Step objects")
+        seen: set[str] = set()
+        for step in steps:
+            if step.id in seen:
+                raise ValidationError(f"duplicate step id '{step.id}'")
+            seen.add(step.id)
+        object.__setattr__(self, "steps", steps)
+
+    @classmethod
+    def from_dict(cls, data: Any) -> Workflow:
+        if not isinstance(data, dict):
+            raise ValidationError("workflow configuration must be a JSON object")
+        unknown = set(data) - {"name", "steps"}
+        if unknown:
+            raise ValidationError(
+                f"workflow contains unknown field(s): {', '.join(sorted(unknown))}"
+            )
+        if "name" not in data:
+            raise ValidationError("workflow is missing required field 'name'")
+        if "steps" not in data:
+            raise ValidationError("workflow is missing required field 'steps'")
+        return cls(name=data["name"], steps=tuple(Step.from_dict(s) for s in data["steps"]))
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"name": self.name, "steps": [step.to_dict() for step in self.steps]}
