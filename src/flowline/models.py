@@ -111,3 +111,31 @@ class Workflow:
 
     def to_dict(self) -> dict[str, Any]:
         return {"name": self.name, "steps": [step.to_dict() for step in self.steps]}
+
+
+@dataclass(frozen=True)
+class StepResult:
+    """Outcome of one executed step."""
+
+    step_id: str
+    action: Action
+    output: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"step_id": self.step_id, "action": self.action, "output": self.output}
+
+
+@dataclass(frozen=True)
+class RunResult:
+    """Outcome of a full workflow run."""
+
+    workflow_name: str
+    step_results: tuple[StepResult, ...] = field(default_factory=tuple)
+    context: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "workflow_name": self.workflow_name,
+            "step_results": [r.to_dict() for r in self.step_results],
+            "context": dict(self.context),
+        }
