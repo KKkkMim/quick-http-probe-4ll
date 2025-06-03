@@ -1,0 +1,76 @@
+"""Command-line interface for Flowline."""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import sys
+from typing import Sequence
+
+from . import __version__
+from .config import load_default_workflow, load_workflow
+from .engine import SequentialExecutor
+from .errors import FlowlineError
+
+DEFAULT_CONFIG = "config/default.json"
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="flowline",
+        description="Run a config-driven workflow defined in JSON.",
+    )
+    parser.add_argument(
+        "-c", "--config",
+        default=DEFAULT_CONFIG,
+        help=f"path to workflow JSON file (default: {DEFAULT_CONFIG})",
+    )
+    parser.add_argument(
+        "-v", "--verbose",
+        action="store_true",
+        help="print step details to stderr",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        dest="json_output",
+        help="print the run result as JSON instead of step output",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
+    )
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        workflow = (
+            load_default_workflow()
+            if args.config == DEFAULT_CONFIG
+            else load_workflow(args.config)
+        )
+        executor = SequentialExecutor(
+            output=io.StringIO() if args.json_output else None,
+            verbose=args.verbose,
+        )
+        result = executor.run(workflow)
+    except FlowlineError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.verbose:
+        print(
+            f"workflow '{result.workflow_name}' completed: {len(result.step_results)} step(s)",
+            file=sys.stderr,
+        )
+    if args.json_output:
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
