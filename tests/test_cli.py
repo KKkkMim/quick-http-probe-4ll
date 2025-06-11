@@ -27,3 +27,19 @@ class CliTests(unittest.TestCase):
         self.assertEqual(out.getvalue(), "Hello from flowline!\n")
         self.assertEqual(err.getvalue(), "")
 
+    def test_example_config(self) -> None:
+        with captured_output() as (out, err):
+            code = main(["--config", "examples/hello.json"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out.getvalue(), "Hello, flowline!\n")
+        self.assertEqual(err.getvalue(), "")
+
+    def test_json_output(self) -> None:
+        with captured_output() as (out, err):
+            code = main(["--config", "examples/hello.json", "--json"])
+        self.assertEqual(code, 0)
+        payload = json.loads(out.getvalue())
+        self.assertEqual(payload["workflow_name"], "hello-context")
+        self.assertEqual(len(payload["step_results"]), 3)
+        self.assertEqual(payload["context"]["greeting"], "Hello")
+
