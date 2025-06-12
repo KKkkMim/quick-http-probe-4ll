@@ -43,3 +43,17 @@ class CliTests(unittest.TestCase):
         self.assertEqual(len(payload["step_results"]), 3)
         self.assertEqual(payload["context"]["greeting"], "Hello")
 
+    def test_verbose_writes_summary_to_stderr(self) -> None:
+        with captured_output() as (out, err):
+            code = main(["-v"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out.getvalue(), "Hello from flowline!\n")
+        self.assertIn("completed: 1 step(s)", err.getvalue())
+
+    def test_missing_config_returns_error(self) -> None:
+        with captured_output() as (out, err):
+            code = main(["--config", "does-not-exist.json"])
+        self.assertEqual(code, 1)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("error:", err.getvalue())
+
