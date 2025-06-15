@@ -57,3 +57,22 @@ class CliTests(unittest.TestCase):
         self.assertEqual(out.getvalue(), "")
         self.assertIn("error:", err.getvalue())
 
+    def test_invalid_workflow_returns_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad.json"
+            path.write_text('{"name": "x", "steps": [{"id": "s", "action": "??"}]}', encoding="utf-8")
+            with captured_output() as (out, err):
+                code = main(["-c", str(path)])
+        self.assertEqual(code, 1)
+        self.assertIn("error:", err.getvalue())
+
+    def test_version_flag(self) -> None:
+        with self.assertRaises(SystemExit) as ctx:
+            with captured_output() as (out, _):
+                main(["--version"])
+        self.assertEqual(ctx.exception.code, 0)
+        self.assertIn("0.1.0", out.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
