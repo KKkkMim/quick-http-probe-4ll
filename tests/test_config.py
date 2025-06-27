@@ -35,3 +35,25 @@ class ConfigTests(unittest.TestCase):
             with self.assertRaises(ConfigError):
                 load_workflow(path)
 
+    def test_invalid_json_raises_config_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad.json"
+            path.write_text("{not json", encoding="utf-8")
+            with self.assertRaises(ConfigError):
+                load_workflow(path)
+
+    def test_invalid_schema_raises_validation_error_with_source(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "invalid.json"
+            path.write_text('{"name": "x", "steps": [{"id": "s", "action": "noop"}]}', encoding="utf-8")
+            with self.assertRaises(ValidationError) as ctx:
+                load_workflow(path)
+            self.assertIn(str(path), str(ctx.exception))
+
+    def test_parse_workflow_accepts_decoded_object(self) -> None:
+        workflow = parse_workflow({"name": "inline", "steps": []})
+        self.assertEqual(workflow.name, "inline")
+
+
+if __name__ == "__main__":
+    unittest.main()
