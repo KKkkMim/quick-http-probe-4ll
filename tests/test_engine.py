@@ -49,3 +49,20 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(out.getvalue(), "Ada\n")
         initial["who"] = "changed"
         self.assertEqual(result.context["who"], "Ada")
+
+    def test_non_string_values_are_preserved(self) -> None:
+        workflow = Workflow.from_dict(
+            {"name": "typed", "steps": [{"id": "n", "action": "set", "key": "count", "value": 42}]}
+        )
+        result = run_workflow(workflow, output=io.StringIO())
+        self.assertEqual(result.context["count"], 42)
+        self.assertEqual(result.step_results[0].output, "42")
+
+    def test_unknown_placeholder_raises_step_error(self) -> None:
+        workflow = Workflow.from_dict(
+            {"name": "bad", "steps": [{"id": "e", "action": "echo", "message": "{missing}"}]}
+        )
+        with self.assertRaises(StepExecutionError) as ctx:
+            run_workflow(workflow, output=io.StringIO())
+        self.assertIn("missing", str(ctx.exception))
+
