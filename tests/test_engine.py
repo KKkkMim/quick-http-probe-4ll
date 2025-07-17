@@ -66,3 +66,28 @@ class EngineTests(unittest.TestCase):
             run_workflow(workflow, output=io.StringIO())
         self.assertIn("missing", str(ctx.exception))
 
+    def test_steps_run_in_order_until_failure(self) -> None:
+        out = io.StringIO()
+        workflow = Workflow.from_dict(
+            {
+                "name": "order",
+                "steps": [
+                    {"id": "first", "action": "echo", "message": "one"},
+                    {"id": "second", "action": "echo", "message": "{undefined}"},
+                    {"id": "third", "action": "echo", "message": "three"},
+                ],
+            }
+        )
+        with self.assertRaises(StepExecutionError):
+            SequentialExecutor(output=out).run(workflow)
+        self.assertEqual(out.getvalue(), "one\n")
+
+    def test_verbose_logs_to_log_output(self) -> None:
+        out, log = io.StringIO(), io.StringIO()
+        workflow = Workflow.from_dict(
+            {"name": "v", "steps": [{"id": "s", "action": "set", "key": "k", "value": "v"}]}
+        )
+        result = run_workflow(workflow, output=out, log_output=log, verbose=True)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("[set] k = v", log.getvalue())
+        self.assertEqual(result.context, {"k": "v"})
