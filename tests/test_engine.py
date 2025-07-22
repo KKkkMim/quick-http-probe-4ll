@@ -91,3 +91,25 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(out.getvalue(), "")
         self.assertIn("[set] k = v", log.getvalue())
         self.assertEqual(result.context, {"k": "v"})
+
+    def test_result_to_dict(self) -> None:
+        workflow = Workflow.from_dict(
+            {"name": "d", "steps": [{"id": "s", "action": "echo", "message": "x"}]}
+        )
+        result = run_workflow(workflow, output=io.StringIO())
+        self.assertEqual(
+            result.to_dict(),
+            {
+                "workflow_name": "d",
+                "step_results": [{"step_id": "s", "action": "echo", "output": "x"}],
+                "context": {},
+            },
+        )
+
+    def test_empty_workflow(self) -> None:
+        result = run_workflow(Workflow(name="empty", steps=[]), output=io.StringIO())
+        self.assertEqual(result.step_results, ())
+
+
+if __name__ == "__main__":
+    unittest.main()
