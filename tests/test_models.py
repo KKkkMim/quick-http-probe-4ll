@@ -16,3 +16,26 @@ class StepTests(unittest.TestCase):
         self.assertEqual(step.message, "hi")
         self.assertEqual(step.to_dict(), {"id": "greet", "action": "echo", "message": "hi"})
 
+    def test_set_step_from_dict(self) -> None:
+        step = Step.from_dict({"id": "assign", "action": "set", "key": "name", "value": "Ada"})
+        self.assertEqual(step.key, "name")
+        self.assertEqual(step.value, "Ada")
+        self.assertEqual(
+            step.to_dict(),
+            {"id": "assign", "action": "set", "key": "name", "value": "Ada"},
+        )
+
+    def test_rejects_missing_or_blank_id(self) -> None:
+        for data in ({"action": "echo"}, {"id": "  ", "action": "echo"}, {"id": 3, "action": "echo"}):
+            with self.subTest(data=data):
+                with self.assertRaises(ValidationError):
+                    Step.from_dict(data)
+
+    def test_rejects_unsupported_action(self) -> None:
+        with self.assertRaises(ValidationError):
+            Step.from_dict({"id": "s", "action": "shell"})
+
+    def test_rejects_non_object_step(self) -> None:
+        with self.assertRaises(ValidationError):
+            Step.from_dict(["echo"])
+
