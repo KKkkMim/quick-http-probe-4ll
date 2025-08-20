@@ -39,3 +39,29 @@ class StepTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             Step.from_dict(["echo"])
 
+    def test_rejects_unknown_fields(self) -> None:
+        with self.assertRaises(ValidationError):
+            Step.from_dict({"id": "s", "action": "echo", "message": "hi", "extra": 1})
+
+    def test_rejects_non_string_echo_message(self) -> None:
+        with self.assertRaises(ValidationError):
+            Step.from_dict({"id": "s", "action": "echo", "message": 123})
+
+    def test_rejects_missing_set_key(self) -> None:
+        with self.assertRaises(ValidationError):
+            Step.from_dict({"id": "s", "action": "set", "value": "x"})
+
+
+class WorkflowTests(unittest.TestCase):
+    def test_from_dict_round_trip(self) -> None:
+        data = {
+            "name": "demo",
+            "steps": [
+                {"id": "a", "action": "set", "key": "x", "value": 1},
+                {"id": "b", "action": "echo", "message": "{x}"},
+            ],
+        }
+        workflow = Workflow.from_dict(data)
+        self.assertEqual(workflow.name, "demo")
+        self.assertEqual(len(workflow.steps), 2)
+        self.assertEqual(workflow.to_dict(), data)
