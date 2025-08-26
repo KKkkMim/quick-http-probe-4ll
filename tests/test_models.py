@@ -65,3 +65,21 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(workflow.name, "demo")
         self.assertEqual(len(workflow.steps), 2)
         self.assertEqual(workflow.to_dict(), data)
+
+    def test_rejects_non_object(self) -> None:
+        with self.assertRaises(ValidationError):
+            Workflow.from_dict([])
+
+    def test_rejects_missing_fields_and_unknown_keys(self) -> None:
+        with self.assertRaises(ValidationError):
+            Workflow.from_dict({"steps": []})
+        with self.assertRaises(ValidationError):
+            Workflow.from_dict({"name": "x"})
+        with self.assertRaises(ValidationError):
+            Workflow.from_dict({"name": "x", "steps": [], "version": 1})
+
+    def test_rejects_blank_name_or_non_list_steps(self) -> None:
+        with self.assertRaises(ValidationError):
+            Workflow.from_dict({"name": " ", "steps": []})
+        with self.assertRaises(ValidationError):
+            Workflow.from_dict({"name": "ok", "steps": "echo"})
