@@ -83,3 +83,23 @@ class WorkflowTests(unittest.TestCase):
             Workflow.from_dict({"name": " ", "steps": []})
         with self.assertRaises(ValidationError):
             Workflow.from_dict({"name": "ok", "steps": "echo"})
+
+    def test_rejects_duplicate_step_ids(self) -> None:
+        with self.assertRaises(ValidationError):
+            Workflow.from_dict(
+                {
+                    "name": "dup",
+                    "steps": [
+                        {"id": "same", "action": "echo", "message": "1"},
+                        {"id": "same", "action": "echo", "message": "2"},
+                    ],
+                }
+            )
+
+    def test_empty_steps_is_valid(self) -> None:
+        workflow = Workflow(name="empty", steps=[])
+        self.assertEqual(workflow.steps, ())
+
+
+if __name__ == "__main__":
+    unittest.main()
