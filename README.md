@@ -52,3 +52,28 @@ Once installed, the `flowline` console script is available:
 flowline --config examples/hello.json --json
 ```
 
+### CLI options
+
+| Option | Description |
+| --- | --- |
+| `-c`, `--config PATH` | Path to a workflow JSON file (default: `config/default.json`) |
+| `-v`, `--verbose` | Print step and run summaries to stderr |
+| `--json` | Print the structured run result as JSON to stdout |
+| `--version` | Show the installed version |
+
+Errors are reported to stderr and exit with status `1`.
+
+## Workflow Format
+
+A workflow is a JSON object with a `name` and an ordered `steps` array:
+
+```json
+{
+  "name": "hello-context",
+  "steps": [
+    {"id": "define_greeting", "action": "set", "key": "greeting", "value": "Hello"},
+    {"id": "say_hello", "action": "echo", "message": "{greeting}, flowline!"}
+  ]
+}
+```
+
