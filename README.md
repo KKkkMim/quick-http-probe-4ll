@@ -77,3 +77,27 @@ A workflow is a JSON object with a `name` and an ordered `steps` array:
 }
 ```
 
+### Steps
+
+| Field | Required | Applies to | Description |
+| --- | --- | --- | --- |
+| `id` | yes | all | Unique non-empty step identifier |
+| `action` | yes | all | `echo` or `set` |
+| `message` | for `echo` | `echo` | Text printed to stdout; supports `{key}` placeholders |
+| `key` | for `set` | `set` | Non-empty context key name |
+| `value` | for `set` | `set` | Value stored in context; strings support `{key}` placeholders |
+
+Step IDs must be unique within a workflow. Context values are resolved sequentially: a `set` step
+makes its value available to all later steps. Referencing an undefined `{key}` raises a
+`StepExecutionError`.
+
+### Python API
+
+```python
+from flowline import load_workflow, run_workflow
+
+workflow = load_workflow("examples/hello.json")
+result = run_workflow(workflow)
+print(result.context["greeting"])
+```
+
