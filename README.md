@@ -101,3 +101,27 @@ result = run_workflow(workflow)
 print(result.context["greeting"])
 ```
 
+## Project Layout
+
+```text
+config/default.json     Bundled default workflow
+examples/hello.json     Example using context placeholders
+src/flowline/           Package source (config, models, engine, cli, errors)
+tests/                  Unit tests
+```
+
+## Development
+
+Run the test suite with the built-in test runner:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for release notes.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
