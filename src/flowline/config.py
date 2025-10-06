@@ -12,10 +12,10 @@ from .models import Workflow
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "default.json"
 
 
-def parse_workflow(data: Any, *, source: str = "<memory>") -> Workflow:
+def parse_workflow(data: Any, *, source: str = "<memory>", base_dir: Path | None = None) -> Workflow:
     """Validate a decoded JSON object and build a :class:`Workflow`."""
     try:
-        return Workflow.from_dict(data)
+        return Workflow.from_dict(data, base_dir=base_dir)
     except ValidationError as exc:
         raise ValidationError(f"invalid workflow in {source}: {exc}") from exc
 
