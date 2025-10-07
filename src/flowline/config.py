@@ -21,7 +21,11 @@ def parse_workflow(data: Any, *, source: str = "<memory>", base_dir: Path | None
 
 
 def load_workflow(path: str | Path) -> Workflow:
-    """Read and validate a workflow JSON file."""
+    """Read and validate a workflow JSON file.
+
+    The parent directory of ``path`` is attached as ``base_dir`` so relative
+    file paths in steps resolve next to the workflow definition.
+    """
     config_path = Path(path)
     try:
         raw = config_path.read_text(encoding="utf-8")
@@ -33,7 +37,11 @@ def load_workflow(path: str | Path) -> Workflow:
         data = json.loads(raw)
     except json.JSONDecodeError as exc:
         raise ConfigError(f"invalid JSON in '{config_path}': {exc}") from exc
-    return parse_workflow(data, source=str(config_path))
+    return parse_workflow(
+        data,
+        source=str(config_path),
+        base_dir=config_path.resolve().parent,
+    )
 
 
 def load_default_workflow() -> Workflow:
