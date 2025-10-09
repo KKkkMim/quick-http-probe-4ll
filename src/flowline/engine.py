@@ -11,12 +11,34 @@ from .errors import AssertionFailure, StepExecutionError
 from .models import RunResult, Step, StepResult, Workflow
 
 _PLACEHOLDER = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
+DEFAULT_MAX_READ_BYTES = 10 * 1024 * 1024
 
 
-def _resolve(value: Any, context: dict[str, Any]) -> Any:
-    """Substitute ``{key}`` placeholders in strings using the run context."""
-    if not isinstance(value, str):
-        return value
+def _resolve(
+    value: Any,
+    context: dict[str, Any],
+    *,
+    step_id: str = "placeholder",
+    action: str = "resolve",
+) -> Any:
+    """Substitute ``{key}`` placeholders in strings, lists and dicts using context."""
+    if isinstance(value, str):
+        full = _PLACEHOLDER.fullmatch(value)
+        if full is not None:
+            key = full.group(1)
+            if key not in context:
+                raise StepExecutionError(
+                    step_id, action, f"unknown context key '{key}'"
+                )
+            return context[key]
+
+        def replace(match: re.Match[str]) -> str:
+            key = match.group(1)
+            if key not in context:
+                raise StepExecutionError(
+                    step_id, action, f"unknown context key '{key}'"
+                )
+            return str(context[key])
 
     def replace(match: re.Match[str]) -> str:
         key = match.group(1)
