@@ -40,13 +40,33 @@ def _resolve(
                 )
             return str(context[key])
 
-    def replace(match: re.Match[str]) -> str:
-        key = match.group(1)
-        if key not in context:
-            raise StepExecutionError("placeholder", "resolve", f"unknown context key '{key}'")
-        return str(context[key])
+        return _PLACEHOLDER.sub(replace, value)
+    if isinstance(value, list):
+        return [_resolve(item, context, step_id=step_id, action=action) for item in value]
+    if isinstance(value, dict):
+        return {
+            k: _resolve(v, context, step_id=step_id, action=action)
+            for k, v in value.items()
+        }
+    return value
 
-    return _PLACEHOLDER.sub(replace, value)
+
+def _resolve_path(
+    raw_path: str,
+    context: dict[str, Any],
+    base_dir: Path | None,
+    *,
+    step_id: str,
+    action: str,
+) -> Path:
+    """Resolve a (possibly templated) file path relative to the workflow directory."""
+    resolved = _resolve(raw_path, context, step_id=step_id, action=action)
+    if not isinstance(resolved, str) or not resolved.strip():
+        raise StepExecutionError(step_id, action, "resolved file path is empty")
+    path = Path(resolved)
+    if not path.is_absolute() and base_dir is not None:
+        path = base_dir / path
+    return path
 
 
 class SequentialExecutor:
