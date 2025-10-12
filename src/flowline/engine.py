@@ -78,7 +78,10 @@ class SequentialExecutor:
         output: TextIO | None = None,
         log_output: TextIO | None = None,
         verbose: bool = False,
+        max_read_bytes: int = DEFAULT_MAX_READ_BYTES,
     ) -> None:
+        if max_read_bytes <= 0:
+            raise ValueError("max_read_bytes must be positive")
         self.output: TextIO = output if output is not None else sys.stdout
         self.log_output: TextIO = log_output if log_output is not None else sys.stderr
         self.verbose = verbose
