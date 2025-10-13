@@ -85,12 +85,13 @@ class SequentialExecutor:
         self.output: TextIO = output if output is not None else sys.stdout
         self.log_output: TextIO = log_output if log_output is not None else sys.stderr
         self.verbose = verbose
+        self.max_read_bytes = max_read_bytes
 
     def run(self, workflow: Workflow, *, initial_context: dict[str, Any] | None = None) -> RunResult:
         context: dict[str, Any] = dict(initial_context) if initial_context else {}
         results: list[StepResult] = []
         for step in workflow.steps:
-            output = self._execute_step(step, context)
+            output = self._execute_step(step, context, workflow.base_dir)
             results.append(StepResult(step_id=step.id, action=step.action, output=output))
         return RunResult(workflow_name=workflow.name, step_results=tuple(results), context=context)
 
