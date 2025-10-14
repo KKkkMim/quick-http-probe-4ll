@@ -95,10 +95,15 @@ class SequentialExecutor:
             results.append(StepResult(step_id=step.id, action=step.action, output=output))
         return RunResult(workflow_name=workflow.name, step_results=tuple(results), context=context)
 
-    def _execute_step(self, step: Step, context: dict[str, Any]) -> str:
+    def _execute_step(
+        self,
+        step: Step,
+        context: dict[str, Any],
+        base_dir: Path | None = None,
+    ) -> str:
         try:
             if step.action == "echo":
-                message = str(_resolve(step.message, context))
+                message = str(_resolve(step.message, context, step_id=step.id, action=step.action))
                 print(message, file=self.output)
                 return message
             if step.action == "set":
