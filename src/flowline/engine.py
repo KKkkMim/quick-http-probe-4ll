@@ -106,9 +106,10 @@ class SequentialExecutor:
                 message = str(_resolve(step.message, context, step_id=step.id, action=step.action))
                 print(message, file=self.output)
                 return message
+
             if step.action == "set":
                 assert step.key is not None
-                resolved = _resolve(step.value, context)
+                resolved = _resolve(step.value, context, step_id=step.id, action=step.action)
                 context[step.key] = resolved
                 if self.verbose:
                     print(f"[set] {step.key} = {resolved}", file=self.log_output)
