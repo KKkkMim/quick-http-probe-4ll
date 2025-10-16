@@ -114,6 +114,63 @@ class SequentialExecutor:
                 if self.verbose:
                     print(f"[set] {step.key} = {resolved}", file=self.log_output)
                 return str(resolved)
+
+            if step.action == "assert":
+                assert step.key is not None
+                if step.key not in context:
+                    raise AssertionFailure(step.id, f"context key '{step.key}' is not defined")
+                actual = context[step.key]
+                expected = _resolve(step.expected, context, step_id=step.id, action=step.action)
+                if actual != expected:
+                    raise AssertionFailure(
+                        step.id,
+                        f"expected {step.key} == {expected!r}, got {actual!r}",
+                    )
+                summary = f"{step.key} == {actual!r}"
+                if self.verbose:
+                    print(f"[assert] {summary}", file=self.log_output)
+                return summary
+
+            if step.action == "read_file":
+                assert step.key is not None and step.path is not None
+                path = _resolve_path(
+                    step.path, context, base_dir, step_id=step.id, action=step.action
+                )
+                try:
+                    size = path.stat().st_size
+                    if size > self.max_read_bytes:
+                        raise StepExecutionError(
+                            step.id,
+                            step.action,
+                            f"file '{path}' exceeds max_read_bytes ({self.max_read_bytes})",
+                        )
+                    content = path.read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError) as exc:
+                    raise StepExecutionError(
+                        step.id, step.action, f"cannot read '{path}': {exc}"
+                    ) from exc
+                context[step.key] = content
+                if self.verbose:
+                    print(f"[read_file] {step.key} <- {path}", file=self.log_output)
+                return content
+
+            if step.action == "write_file":
+                assert step.path is not None
+                path = _resolve_path(
+                    step.path, context, base_dir, step_id=step.id, action=step.action
+                )
+                content = str(_resolve(step.message, context, step_id=step.id, action=step.action))
+                try:
+                    if path.parent and not path.parent.exists():
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(content, encoding="utf-8")
+                except OSError as exc:
+                    raise StepExecutionError(
+                        step.id, step.action, f"cannot write '{path}': {exc}"
+                    ) from exc
+                if self.verbose:
+                    print(f"[write_file] {path} <- {content!r}", file=self.log_output)
+                return content
         except StepExecutionError:
             raise
         except Exception as exc:  # pragma: no cover - defensive guard for custom streams
@@ -128,6 +185,7 @@ def run_workflow(
     log_output: TextIO | None = None,
     initial_context: dict[str, Any] | None = None,
     verbose: bool = False,
+    max_read_bytes: int = DEFAULT_MAX_READ_BYTES,
 ) -> RunResult:
     """Convenience wrapper around :class:`SequentialExecutor`."""
     return SequentialExecutor(output=output, log_output=log_output, verbose=verbose).run(
