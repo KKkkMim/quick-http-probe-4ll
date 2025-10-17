@@ -188,6 +188,9 @@ def run_workflow(
     max_read_bytes: int = DEFAULT_MAX_READ_BYTES,
 ) -> RunResult:
     """Convenience wrapper around :class:`SequentialExecutor`."""
-    return SequentialExecutor(output=output, log_output=log_output, verbose=verbose).run(
-        workflow, initial_context=initial_context
-    )
+    return SequentialExecutor(
+        output=output,
+        log_output=log_output,
+        verbose=verbose,
+        max_read_bytes=max_read_bytes,
+    ).run(workflow, initial_context=initial_context)

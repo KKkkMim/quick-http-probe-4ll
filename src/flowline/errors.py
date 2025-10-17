@@ -23,3 +23,10 @@ class StepExecutionError(FlowlineError):
         self.action = action
         self.reason = reason
         super().__init__(f"step '{step_id}' ({action}) failed: {reason}")
+
+
+class AssertionFailure(StepExecutionError):
+    """Raised when an ``assert`` step does not hold."""
+
+    def __init__(self, step_id: str, reason: str) -> None:
+        super().__init__(step_id, "assert", reason)
