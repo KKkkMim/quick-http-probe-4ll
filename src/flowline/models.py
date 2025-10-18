@@ -3,12 +3,18 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Literal
 
 from .errors import ValidationError
 
-Action = Literal["echo", "set"]
-SUPPORTED_ACTIONS: frozenset[str] = frozenset({"echo", "set"})
+Action = Literal["echo", "set", "assert", "read_file", "write_file"]
+SUPPORTED_ACTIONS: frozenset[str] = frozenset(
+    {"echo", "set", "assert", "read_file", "write_file"}
+)
+STEP_FIELDS: frozenset[str] = frozenset(
+    {"id", "action", "message", "key", "value", "expected", "path"}
+)
 
 
 @dataclass(frozen=True)
