@@ -21,9 +21,14 @@ STEP_FIELDS: frozenset[str] = frozenset(
 class Step:
     """A single unit of work inside a workflow.
 
-    ``echo`` writes ``message`` to the configured output stream.
-    ``set`` stores ``value`` under ``key`` in the execution context.
-    Both actions support ``{key}`` placeholders resolved from the context.
+    - ``echo`` writes ``message`` to the configured output stream.
+    - ``set`` stores ``value`` under ``key`` in the execution context.
+    - ``assert`` checks that ``key`` equals ``expected`` in the context.
+    - ``read_file`` reads ``path`` as UTF-8 text into ``key``.
+    - ``write_file`` writes ``message`` as UTF-8 text to ``path``.
+
+    String values, ``message``, ``expected`` and ``path`` support ``{key}``
+    placeholders resolved from the context.
     """
 
     id: str
@@ -31,6 +36,8 @@ class Step:
     message: str = ""
     key: str | None = None
     value: Any = None
+    expected: Any = None
+    path: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.id, str) or not self.id.strip():
