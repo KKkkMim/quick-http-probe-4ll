@@ -47,9 +47,9 @@ class Step:
                 f"step '{self.id}' has unsupported action '{self.action}'; "
                 f"expected one of {sorted(SUPPORTED_ACTIONS)}"
             )
-        if self.action == "echo" and not isinstance(self.message, str):
+        if self.action in ("echo", "write_file") and not isinstance(self.message, str):
             raise ValidationError(f"step '{self.id}' requires a string 'message'")
-        if self.action == "set":
+        if self.action in ("set", "assert", "read_file"):
             if not isinstance(self.key, str) or not self.key.strip():
                 raise ValidationError(f"step '{self.id}' requires a non-empty string 'key'")
 
