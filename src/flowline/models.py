@@ -52,12 +52,15 @@ class Step:
         if self.action in ("set", "assert", "read_file"):
             if not isinstance(self.key, str) or not self.key.strip():
                 raise ValidationError(f"step '{self.id}' requires a non-empty string 'key'")
+        if self.action in ("read_file", "write_file"):
+            if not isinstance(self.path, str) or not self.path.strip():
+                raise ValidationError(f"step '{self.id}' requires a non-empty string 'path'")
 
     @classmethod
     def from_dict(cls, data: Any) -> Step:
         if not isinstance(data, dict):
             raise ValidationError("each step must be a JSON object")
-        unknown = set(data) - {"id", "action", "message", "key", "value"}
+        unknown = set(data) - STEP_FIELDS
         if unknown:
             raise ValidationError(
                 f"step contains unknown field(s): {', '.join(sorted(unknown))}"
