@@ -69,12 +69,16 @@ class Step:
             raise ValidationError("step is missing required field 'id'")
         if "action" not in data:
             raise ValidationError(f"step '{data['id']}' is missing required field 'action'")
+        if data["action"] == "assert" and "expected" not in data:
+            raise ValidationError(f"step '{data['id']}' is missing required field 'expected'")
         return cls(
             id=data["id"],
             action=data["action"],
             message=data.get("message", ""),
             key=data.get("key"),
             value=data.get("value"),
+            expected=data.get("expected"),
+            path=data.get("path"),
         )
 
     def to_dict(self) -> dict[str, Any]:
