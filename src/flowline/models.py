@@ -85,7 +85,7 @@ class Step:
         result: dict[str, Any] = {"id": self.id, "action": self.action}
         if self.action == "echo":
             result["message"] = self.message
-        else:
+        elif self.action == "set":
             result["key"] = self.key
             result["value"] = self.value
         return result
