@@ -88,6 +88,15 @@ class Step:
         elif self.action == "set":
             result["key"] = self.key
             result["value"] = self.value
+        elif self.action == "assert":
+            result["key"] = self.key
+            result["expected"] = self.expected
+        elif self.action == "read_file":
+            result["path"] = self.path
+            result["key"] = self.key
+        elif self.action == "write_file":
+            result["path"] = self.path
+            result["message"] = self.message
         return result
 
 
