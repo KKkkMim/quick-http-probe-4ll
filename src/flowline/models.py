@@ -102,7 +102,12 @@ class Step:
 
 @dataclass(frozen=True)
 class Workflow:
-    """An ordered sequence of steps."""
+    """An ordered sequence of steps.
+
+    ``base_dir`` is the directory of the workflow JSON file, used to resolve
+    relative ``read_file`` / ``write_file`` paths. It is not part of the
+    serialized workflow schema.
+    """
 
     name: str
     steps: tuple[Step, ...] = field(default_factory=tuple)
