@@ -127,6 +127,8 @@ class Workflow:
             if step.id in seen:
                 raise ValidationError(f"duplicate step id '{step.id}'")
             seen.add(step.id)
+        if self.base_dir is not None and not isinstance(self.base_dir, Path):
+            raise ValidationError("workflow 'base_dir' must be a Path or None")
         object.__setattr__(self, "steps", steps)
 
     @classmethod
