@@ -111,6 +111,7 @@ class Workflow:
 
     name: str
     steps: tuple[Step, ...] = field(default_factory=tuple)
+    base_dir: Path | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.name, str) or not self.name.strip():
