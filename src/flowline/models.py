@@ -132,7 +132,7 @@ class Workflow:
         object.__setattr__(self, "steps", steps)
 
     @classmethod
-    def from_dict(cls, data: Any) -> Workflow:
+    def from_dict(cls, data: Any, *, base_dir: Path | None = None) -> Workflow:
         if not isinstance(data, dict):
             raise ValidationError("workflow configuration must be a JSON object")
         unknown = set(data) - {"name", "steps"}
