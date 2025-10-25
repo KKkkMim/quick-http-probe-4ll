@@ -144,7 +144,11 @@ class Workflow:
             raise ValidationError("workflow is missing required field 'name'")
         if "steps" not in data:
             raise ValidationError("workflow is missing required field 'steps'")
-        return cls(name=data["name"], steps=tuple(Step.from_dict(s) for s in data["steps"]))
+        return cls(
+            name=data["name"],
+            steps=tuple(Step.from_dict(s) for s in data["steps"]),
+            base_dir=base_dir,
+        )
 
     def to_dict(self) -> dict[str, Any]:
         return {"name": self.name, "steps": [step.to_dict() for step in self.steps]}
