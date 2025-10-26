@@ -36,7 +36,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--json",
         action="store_true",
         dest="json_output",
-        help="print the run result as JSON instead of step output",
+        help="print the structured run result as JSON instead of step output",
     )
     parser.add_argument(
         "--version",
