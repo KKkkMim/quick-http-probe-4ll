@@ -65,7 +65,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         result = executor.run(workflow)
     except FlowlineError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(_format_error(exc), file=sys.stderr)
         return 1
 
     if args.verbose:
