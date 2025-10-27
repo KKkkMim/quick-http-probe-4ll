@@ -55,11 +55,10 @@ def _format_error(exc: FlowlineError) -> str:
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        workflow = (
-            load_default_workflow()
-            if args.config == DEFAULT_CONFIG
-            else load_workflow(args.config)
-        )
+        if args.config == DEFAULT_CONFIG and not Path(args.config).is_file():
+            workflow = load_default_workflow()
+        else:
+            workflow = load_workflow(args.config)
         executor = SequentialExecutor(
             output=io.StringIO() if args.json_output else None,
             verbose=args.verbose,
