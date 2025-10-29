@@ -69,6 +69,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     if args.verbose:
+        for step_result in result.step_results:
+            print(
+                f"[{step_result.step_id}] {step_result.action}: {step_result.output}",
+                file=sys.stderr,
+            )
         print(
             f"workflow '{result.workflow_name}' completed: {len(result.step_results)} step(s)",
             file=sys.stderr,
