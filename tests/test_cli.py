@@ -48,6 +48,7 @@ class CliTests(unittest.TestCase):
             code = main(["-v"])
         self.assertEqual(code, 0)
         self.assertEqual(out.getvalue(), "Hello from flowline!\n")
+        self.assertIn("[greet] echo: Hello from flowline!", err.getvalue())
         self.assertIn("completed: 1 step(s)", err.getvalue())
 
     def test_missing_config_returns_error(self) -> None:
