@@ -53,6 +53,21 @@ class ConfigTests(unittest.TestCase):
     def test_parse_workflow_accepts_decoded_object(self) -> None:
         workflow = parse_workflow({"name": "inline", "steps": []})
         self.assertEqual(workflow.name, "inline")
+        self.assertIsNone(workflow.base_dir)
+
+    def test_load_workflow_attaches_base_dir(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "flow.json"
+            path.write_text('{"name": "x", "steps": []}', encoding="utf-8")
+            workflow = load_workflow(path)
+            self.assertEqual(workflow.base_dir, path.resolve().parent)
+
+    def test_non_utf8_config_raises_config_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad-utf8.json"
+            path.write_bytes(b'{"name": "\xff"}')
+            with self.assertRaises(ConfigError):
+                load_workflow(path)
 
 
 if __name__ == "__main__":
