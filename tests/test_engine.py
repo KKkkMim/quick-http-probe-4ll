@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 from flowline.engine import SequentialExecutor, run_workflow
-from flowline.errors import StepExecutionError
+from flowline.errors import AssertionFailure, StepExecutionError
 from flowline.models import Workflow
 
 
