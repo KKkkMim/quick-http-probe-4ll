@@ -61,6 +61,19 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(result.context["count"], 42)
         self.assertEqual(result.step_results[0].output, "42")
 
+    def test_placeholder_resolution_in_containers(self) -> None:
+        workflow = Workflow.from_dict(
+            {
+                "name": "containers",
+                "steps": [
+                    {"id": "a", "action": "set", "key": "name", "value": "Ada"},
+                    {"id": "b", "action": "set", "key": "payload", "value": {"who": "{name}", "items": ["{name}"]}},
+                ],
+            }
+        )
+        result = run_workflow(workflow, output=io.StringIO())
+        self.assertEqual(result.context["payload"], {"who": "Ada", "items": ["Ada"]})
+
     def test_unknown_placeholder_raises_step_error(self) -> None:
         workflow = Workflow.from_dict(
             {"name": "bad", "steps": [{"id": "e", "action": "echo", "message": "{missing}"}]}
