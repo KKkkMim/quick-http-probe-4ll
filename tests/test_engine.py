@@ -128,6 +128,131 @@ class EngineTests(unittest.TestCase):
         result = run_workflow(Workflow(name="empty", steps=[]), output=io.StringIO())
         self.assertEqual(result.step_results, ())
 
+    def test_assert_success_and_failure(self) -> None:
+        workflow = Workflow.from_dict(
+            {
+                "name": "checks",
+                "steps": [
+                    {"id": "a", "action": "set", "key": "answer", "value": 42},
+                    {"id": "b", "action": "assert", "key": "answer", "expected": 42},
+                    {"id": "c", "action": "set", "key": "target", "value": 42},
+                    {"id": "d", "action": "assert", "key": "answer", "expected": "{target}"},
+                ],
+            }
+        )
+        result = run_workflow(workflow, output=io.StringIO(), verbose=True)
+        self.assertEqual(len(result.step_results), 4)
+        self.assertIn("answer == 42", result.step_results[1].output)
+
+        bad = Workflow.from_dict(
+            {
+                "name": "bad-check",
+                "steps": [
+                    {"id": "a", "action": "set", "key": "x", "value": 1},
+                    {"id": "b", "action": "assert", "key": "x", "expected": 2},
+                ],
+            }
+        )
+        with self.assertRaises(AssertionFailure) as ctx:
+            run_workflow(bad, output=io.StringIO())
+        self.assertEqual(ctx.exception.step_id, "b")
+        self.assertIn("expected x == 2, got 1", str(ctx.exception))
+
+    def test_assert_undefined_key_fails(self) -> None:
+        workflow = Workflow.from_dict(
+            {"name": "missing", "steps": [{"id": "b", "action": "assert", "key": "x", "expected": 1}]}
+        )
+        with self.assertRaises(AssertionFailure) as ctx:
+            run_workflow(workflow, output=io.StringIO())
+        self.assertIn("not defined", str(ctx.exception))
+
+    def test_write_and_read_file_with_placeholders(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            workflow = Workflow.from_dict(
+                {
+                    "name": "files",
+                    "steps": [
+                        {"id": "a", "action": "set", "key": "name", "value": "Ada"},
+                        {
+                            "id": "w",
+                            "action": "write_file",
+                            "path": "nested/out.txt",
+                            "message": "Hello, {name}!",
+                        },
+                        {"id": "r", "action": "read_file", "path": "nested/out.txt", "key": "content"},
+                        {"id": "c", "action": "assert", "key": "content", "expected": "Hello, Ada!"},
+                    ],
+                },
+                base_dir=base,
+            )
+            result = run_workflow(workflow, output=io.StringIO(), verbose=True)
+            self.assertEqual(result.context["content"], "Hello, Ada!")
+            self.assertEqual((base / "nested" / "out.txt").read_text(encoding="utf-8"), "Hello, Ada!")
+
+    def test_file_path_from_context(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            workflow = Workflow.from_dict(
+                {
+                    "name": "dynamic-path",
+                    "steps": [
+                        {"id": "a", "action": "set", "key": "fname", "value": "data.json"},
+                        {"id": "w", "action": "write_file", "path": "{fname}", "message": '{"ok": true}'},
+                        {"id": "r", "action": "read_file", "path": "{fname}", "key": "raw"},
+                    ],
+                },
+                base_dir=base,
+            )
+            result = run_workflow(workflow, output=io.StringIO())
+            self.assertEqual(json.loads(result.context["raw"]), {"ok": True})
+
+    def test_read_file_missing_raises_step_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workflow = Workflow.from_dict(
+                {
+                    "name": "missing-file",
+                    "steps": [
+                        {"id": "r", "action": "read_file", "path": "nope.txt", "key": "data"}
+                    ],
+                },
+                base_dir=Path(tmp),
+            )
+            with self.assertRaises(StepExecutionError) as ctx:
+                run_workflow(workflow, output=io.StringIO())
+            self.assertEqual(ctx.exception.action, "read_file")
+            self.assertIn("cannot read", str(ctx.exception))
+
+    def test_read_file_enforces_size_limit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "big.txt"
+            path.write_text("x" * 50, encoding="utf-8")
+            workflow = Workflow.from_dict(
+                {
+                    "name": "big",
+                    "steps": [{"id": "r", "action": "read_file", "path": "big.txt", "key": "data"}],
+                },
+                base_dir=Path(tmp),
+            )
+            with self.assertRaises(StepExecutionError) as ctx:
+                run_workflow(workflow, output=io.StringIO(), max_read_bytes=10)
+            self.assertIn("max_read_bytes", str(ctx.exception))
+            with self.assertRaises(ValueError):
+                SequentialExecutor(max_read_bytes=0)
+
+    def test_write_file_to_existing_directory_fails_cleanly(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workflow = Workflow.from_dict(
+                {
+                    "name": "dir-target",
+                    "steps": [{"id": "w", "action": "write_file", "path": ".", "message": "hi"}],
+                },
+                base_dir=Path(tmp),
+            )
+            with self.assertRaises(StepExecutionError) as ctx:
+                run_workflow(workflow, output=io.StringIO())
+            self.assertIn("cannot write", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()
