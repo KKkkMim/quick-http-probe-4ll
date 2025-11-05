@@ -81,6 +81,8 @@ class EngineTests(unittest.TestCase):
         with self.assertRaises(StepExecutionError) as ctx:
             run_workflow(workflow, output=io.StringIO())
         self.assertIn("missing", str(ctx.exception))
+        self.assertEqual(ctx.exception.step_id, "e")
+        self.assertEqual(ctx.exception.action, "echo")
 
     def test_steps_run_in_order_until_failure(self) -> None:
         out = io.StringIO()
