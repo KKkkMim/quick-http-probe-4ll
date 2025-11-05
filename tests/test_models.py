@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 
 from flowline.errors import ValidationError
 from flowline.models import Step, Workflow
