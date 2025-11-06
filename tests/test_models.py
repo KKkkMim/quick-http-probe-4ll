@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from flowline.errors import ValidationError
-from flowline.models import Step, Workflow
+from flowline.models import SUPPORTED_ACTIONS, Step, Workflow
 
 
 class StepTests(unittest.TestCase):
