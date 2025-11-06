@@ -26,6 +26,32 @@ class StepTests(unittest.TestCase):
             {"id": "assign", "action": "set", "key": "name", "value": "Ada"},
         )
 
+    def test_all_supported_actions_declared(self) -> None:
+        self.assertEqual(
+            SUPPORTED_ACTIONS,
+            frozenset({"echo", "set", "assert", "read_file", "write_file"}),
+        )
+
+    def test_assert_step_round_trip(self) -> None:
+        data = {"id": "check", "action": "assert", "key": "count", "expected": 3}
+        step = Step.from_dict(data)
+        self.assertEqual(step.to_dict(), data)
+
+    def test_assert_step_requires_expected(self) -> None:
+        with self.assertRaises(ValidationError) as ctx:
+            Step.from_dict({"id": "check", "action": "assert", "key": "count"})
+        self.assertIn("expected", str(ctx.exception))
+
+    def test_read_file_step_round_trip(self) -> None:
+        data = {"id": "load", "action": "read_file", "path": "data.txt", "key": "text"}
+        step = Step.from_dict(data)
+        self.assertEqual(step.to_dict(), data)
+
+    def test_write_file_step_round_trip(self) -> None:
+        data = {"id": "save", "action": "write_file", "path": "out.txt", "message": "bye"}
+        step = Step.from_dict(data)
+        self.assertEqual(step.to_dict(), data)
+
     def test_rejects_missing_or_blank_id(self) -> None:
         for data in ({"action": "echo"}, {"id": "  ", "action": "echo"}, {"id": 3, "action": "echo"}):
             with self.subTest(data=data):
