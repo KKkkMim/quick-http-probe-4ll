@@ -70,9 +70,14 @@ class StepTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             Step.from_dict({"id": "s", "action": "echo", "message": "hi", "extra": 1})
 
-    def test_rejects_non_string_echo_message(self) -> None:
-        with self.assertRaises(ValidationError):
-            Step.from_dict({"id": "s", "action": "echo", "message": 123})
+    def test_rejects_non_string_echo_and_write_message(self) -> None:
+        for action in ("echo", "write_file"):
+            with self.subTest(action=action):
+                data = {"id": "s", "action": action, "message": 123}
+                if action == "write_file":
+                    data["path"] = "out.txt"
+                with self.assertRaises(ValidationError):
+                    Step.from_dict(data)
 
     def test_rejects_missing_set_key(self) -> None:
         with self.assertRaises(ValidationError):
