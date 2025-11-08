@@ -79,9 +79,28 @@ class StepTests(unittest.TestCase):
                 with self.assertRaises(ValidationError):
                     Step.from_dict(data)
 
-    def test_rejects_missing_set_key(self) -> None:
-        with self.assertRaises(ValidationError):
-            Step.from_dict({"id": "s", "action": "set", "value": "x"})
+    def test_rejects_missing_set_assert_read_keys(self) -> None:
+        cases = [
+            {"id": "s", "action": "set", "value": "x"},
+            {"id": "s", "action": "assert", "expected": "x"},
+            {"id": "s", "action": "read_file", "path": "in.txt"},
+            {"id": "s", "action": "set", "key": " ", "value": "x"},
+        ]
+        for data in cases:
+            with self.subTest(data=data):
+                with self.assertRaises(ValidationError):
+                    Step.from_dict(data)
+
+    def test_rejects_missing_file_paths(self) -> None:
+        cases = [
+            {"id": "s", "action": "read_file", "key": "text"},
+            {"id": "s", "action": "write_file", "message": "hi"},
+            {"id": "s", "action": "read_file", "key": "text", "path": "  "},
+        ]
+        for data in cases:
+            with self.subTest(data=data):
+                with self.assertRaises(ValidationError):
+                    Step.from_dict(data)
 
 
 class WorkflowTests(unittest.TestCase):
