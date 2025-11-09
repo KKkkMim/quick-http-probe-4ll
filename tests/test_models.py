@@ -117,6 +117,28 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(len(workflow.steps), 2)
         self.assertEqual(workflow.to_dict(), data)
 
+    def test_all_actions_round_trip(self) -> None:
+        data = {
+            "name": "all",
+            "steps": [
+                {"id": "a", "action": "set", "key": "x", "value": "ok"},
+                {"id": "b", "action": "assert", "key": "x", "expected": "ok"},
+                {"id": "c", "action": "write_file", "path": "out.txt", "message": "{x}"},
+                {"id": "d", "action": "read_file", "path": "out.txt", "key": "back"},
+                {"id": "e", "action": "echo", "message": "{back}"},
+            ],
+        }
+        workflow = Workflow.from_dict(data)
+        self.assertEqual(workflow.to_dict(), data)
+
+    def test_base_dir_is_accepted_and_not_serialized(self) -> None:
+        base = Path("/tmp/flows")
+        workflow = Workflow.from_dict({"name": "x", "steps": []}, base_dir=base)
+        self.assertEqual(workflow.base_dir, base)
+        self.assertEqual(workflow.to_dict(), {"name": "x", "steps": []})
+        with self.assertRaises(ValidationError):
+            Workflow(name="x", steps=[], base_dir="not-a-path")  # type: ignore[arg-type]
+
     def test_rejects_non_object(self) -> None:
         with self.assertRaises(ValidationError):
             Workflow.from_dict([])
