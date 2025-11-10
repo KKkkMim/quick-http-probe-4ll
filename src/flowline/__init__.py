@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .config import load_default_workflow, load_workflow
+from .context import ExecutionContext
 from .engine import SequentialExecutor, run_workflow
 from .errors import ConfigError, FlowlineError, StepExecutionError, ValidationError
 from .models import RunResult, Step, StepResult, Workflow
