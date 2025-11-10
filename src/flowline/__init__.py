@@ -5,7 +5,18 @@ from __future__ import annotations
 from .config import load_default_workflow, load_workflow
 from .context import ExecutionContext
 from .engine import SequentialExecutor, run_workflow
-from .errors import ConfigError, FlowlineError, StepExecutionError, ValidationError
+from .errors import (
+    AssertionFailure,
+    ConfigError,
+    ContextError,
+    FlowlineError,
+    PlanningError,
+    RegistryError,
+    StepExecutionError,
+    StepIOError,
+    ValidationError,
+)
+from .executor import SequentialExecutor as Executor
 from .models import RunResult, Step, StepResult, Workflow
 
 __version__ = "0.1.0"
