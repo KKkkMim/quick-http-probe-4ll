@@ -18,6 +18,8 @@ from .errors import (
 )
 from .executor import SequentialExecutor as Executor
 from .models import RunResult, Step, StepResult, Workflow
+from .planner import ExecutionPlan, StepPlan, plan_workflow
+from .steps.registry import StepRegistry, default_registry
 
 __version__ = "0.1.0"
 
