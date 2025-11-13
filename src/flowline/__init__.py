@@ -24,6 +24,7 @@ from .steps.registry import StepRegistry, default_registry
 __version__ = "0.1.0"
 
 __all__ = [
+    "AssertionFailure",
     "ConfigError",
     "FlowlineError",
     "RunResult",
