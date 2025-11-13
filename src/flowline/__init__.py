@@ -26,6 +26,10 @@ __version__ = "0.1.0"
 __all__ = [
     "AssertionFailure",
     "ConfigError",
+    "ContextError",
+    "ExecutionContext",
+    "ExecutionPlan",
+    "Executor",
     "FlowlineError",
     "RunResult",
     "SequentialExecutor",
