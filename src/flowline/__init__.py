@@ -31,6 +31,8 @@ __all__ = [
     "ExecutionPlan",
     "Executor",
     "FlowlineError",
+    "PlanningError",
+    "RegistryError",
     "RunResult",
     "SequentialExecutor",
     "Step",
