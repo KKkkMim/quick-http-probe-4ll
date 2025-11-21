@@ -47,5 +47,6 @@ __all__ = [
     "default_registry",
     "load_default_workflow",
     "load_workflow",
+    "plan_workflow",
     "run_workflow",
 ]
