@@ -22,3 +22,30 @@ def placeholder_keys(value: Any) -> frozenset[str]:
     if isinstance(value, dict):
         return frozenset().union(*(placeholder_keys(item) for item in value.values())) if value else frozenset()
     return frozenset()
+
+
+def resolve_placeholders(
+    value: Any,
+    context: dict[str, Any],
+    *,
+    step_id: str = "placeholder",
+    action: str = "resolve",
+) -> Any:
+    """Substitute ``{key}`` placeholders in strings, lists and dicts using context.
+
+    A string that is exactly one placeholder resolves to the original typed value;
+    placeholders embedded in longer strings are stringified.
+    """
+    if isinstance(value, str):
+        full = PLACEHOLDER.fullmatch(value)
+        if full is not None:
+            key = full.group(1)
+            if key not in context:
+                raise ContextError(step_id, action, key)
+            return context[key]
+
+        def replace(match: re.Match[str]) -> str:
+            key = match.group(1)
+            if key not in context:
+                raise ContextError(step_id, action, key)
+            return str(context[key])
