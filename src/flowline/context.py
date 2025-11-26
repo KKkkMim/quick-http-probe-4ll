@@ -77,3 +77,26 @@ def resolve_path(
     if not path.is_absolute() and base_dir is not None:
         path = base_dir / path
     return path
+
+
+class ExecutionContext:
+    """Holds mutable workflow state plus the I/O settings needed by steps."""
+
+    def __init__(
+        self,
+        initial_context: dict[str, Any] | None = None,
+        *,
+        base_dir: Path | None = None,
+        output: TextIO | None = None,
+        log_output: TextIO | None = None,
+        verbose: bool = False,
+        max_read_bytes: int = DEFAULT_MAX_READ_BYTES,
+    ) -> None:
+        if max_read_bytes <= 0:
+            raise ValueError("max_read_bytes must be positive")
+        self.data: dict[str, Any] = dict(initial_context) if initial_context else {}
+        self.base_dir = base_dir
+        self.output: TextIO = output if output is not None else sys.stdout
+        self.log_output: TextIO = log_output if log_output is not None else sys.stderr
+        self.verbose = verbose
+        self.max_read_bytes = max_read_bytes
