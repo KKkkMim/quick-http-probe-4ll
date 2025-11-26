@@ -49,3 +49,31 @@ def resolve_placeholders(
             if key not in context:
                 raise ContextError(step_id, action, key)
             return str(context[key])
+
+        return PLACEHOLDER.sub(replace, value)
+    if isinstance(value, list):
+        return [resolve_placeholders(item, context, step_id=step_id, action=action) for item in value]
+    if isinstance(value, dict):
+        return {
+            k: resolve_placeholders(v, context, step_id=step_id, action=action)
+            for k, v in value.items()
+        }
+    return value
+
+
+def resolve_path(
+    raw_path: str,
+    context: dict[str, Any],
+    base_dir: Path | None,
+    *,
+    step_id: str,
+    action: str,
+) -> Path:
+    """Resolve a (possibly templated) file path relative to the workflow directory."""
+    resolved = resolve_placeholders(raw_path, context, step_id=step_id, action=action)
+    if not isinstance(resolved, str) or not resolved.strip():
+        raise StepExecutionError(step_id, action, "resolved file path is empty")
+    path = Path(resolved)
+    if not path.is_absolute() and base_dir is not None:
+        path = base_dir / path
+    return path
