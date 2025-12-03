@@ -100,3 +100,23 @@ class ExecutionContext:
         self.log_output: TextIO = log_output if log_output is not None else sys.stderr
         self.verbose = verbose
         self.max_read_bytes = max_read_bytes
+
+    def contains(self, key: str) -> bool:
+        return key in self.data
+
+    def get(self, key: str, *, step_id: str = "context", action: str = "resolve") -> Any:
+        if key not in self.data:
+            raise ContextError(step_id, action, key)
+        return self.data[key]
+
+    def set(self, key: str, value: Any) -> None:
+        self.data[key] = value
+
+    def snapshot(self) -> dict[str, Any]:
+        return dict(self.data)
+
+    def resolve(self, value: Any, *, step_id: str, action: str) -> Any:
+        return resolve_placeholders(value, self.data, step_id=step_id, action=action)
+
+    def resolve_path(self, raw_path: str, *, step_id: str, action: str) -> Path:
+        return resolve_path(raw_path, self.data, self.base_dir, step_id=step_id, action=action)
