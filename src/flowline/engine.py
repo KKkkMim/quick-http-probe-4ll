@@ -1,4 +1,10 @@
-"""Sequential execution engine for Flowline workflows."""
+"""Thin compatibility facade over the planner, executor, and step registry.
+
+The engine no longer implements step behavior itself: planning lives in
+:mod:`flowline.planner`, execution state in :mod:`flowline.context`, action
+dispatch in :mod:`flowline.steps.registry`, and step execution in
+:mod:`flowline.executor`.
+"""
 
 from __future__ import annotations
 
