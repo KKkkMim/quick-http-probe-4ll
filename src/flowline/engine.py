@@ -8,9 +8,6 @@ dispatch in :mod:`flowline.steps.registry`, and step execution in
 
 from __future__ import annotations
 
-import re
-import sys
-from pathlib import Path
 from typing import Any, TextIO
 
 from .errors import AssertionFailure, StepExecutionError
