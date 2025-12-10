@@ -29,7 +29,7 @@ __all__ = [
 
 
 def run_workflow(
-    workflow: Workflow,
+    workflow: Workflow | ExecutionPlan,
     *,
     output: TextIO | None = None,
     log_output: TextIO | None = None,
