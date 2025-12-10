@@ -16,28 +16,16 @@ from .models import RunResult, Workflow
 from .planner import ExecutionPlan, StepPlan, plan_workflow
 from .steps.registry import StepRegistry, default_registry
 
-            if step.action == "write_file":
-                assert step.path is not None
-                path = _resolve_path(
-                    step.path, context, base_dir, step_id=step.id, action=step.action
-                )
-                content = str(_resolve(step.message, context, step_id=step.id, action=step.action))
-                try:
-                    if path.parent and not path.parent.exists():
-                        path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text(content, encoding="utf-8")
-                except OSError as exc:
-                    raise StepExecutionError(
-                        step.id, step.action, f"cannot write '{path}': {exc}"
-                    ) from exc
-                if self.verbose:
-                    print(f"[write_file] {path} <- {content!r}", file=self.log_output)
-                return content
-        except StepExecutionError:
-            raise
-        except Exception as exc:  # pragma: no cover - defensive guard for custom streams
-            raise StepExecutionError(step.id, step.action, str(exc)) from exc
-        raise StepExecutionError(step.id, step.action, f"unsupported action '{step.action}'")
+__all__ = [
+    "DEFAULT_MAX_READ_BYTES",
+    "ExecutionPlan",
+    "SequentialExecutor",
+    "StepPlan",
+    "StepRegistry",
+    "default_registry",
+    "plan_workflow",
+    "run_workflow",
+]
 
 
 def run_workflow(
