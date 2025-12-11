@@ -36,6 +36,7 @@ def run_workflow(
     initial_context: dict[str, Any] | None = None,
     verbose: bool = False,
     max_read_bytes: int = DEFAULT_MAX_READ_BYTES,
+    registry: StepRegistry | None = None,
 ) -> RunResult:
     """Convenience wrapper around :class:`SequentialExecutor`."""
     return SequentialExecutor(
