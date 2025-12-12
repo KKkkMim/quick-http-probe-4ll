@@ -44,4 +44,5 @@ def run_workflow(
         log_output=log_output,
         verbose=verbose,
         max_read_bytes=max_read_bytes,
+        registry=registry,
     ).run(workflow, initial_context=initial_context)
