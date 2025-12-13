@@ -1,4 +1,8 @@
-"""Exception hierarchy for Flowline."""
+"""Exception hierarchy for Flowline.
+
+All expected failures derive from :class:`FlowlineError` so callers (and the CLI)
+can handle configuration, planning, registry, and execution failures uniformly.
+"""
 
 from __future__ import annotations
 
