@@ -19,6 +19,23 @@ class ValidationError(FlowlineError):
     """Raised when workflow or step data does not satisfy the schema."""
 
 
+class PlanningError(FlowlineError):
+    """Raised when a workflow cannot be turned into an execution plan."""
+
+    def __init__(self, reason: str, *, step_id: str | None = None) -> None:
+        self.reason = reason
+        self.step_id = step_id
+        if step_id is None:
+            message = f"workflow planning failed: {reason}"
+        else:
+            message = f"workflow planning failed at step '{step_id}': {reason}"
+        super().__init__(message)
+
+
+class RegistryError(FlowlineError):
+    """Raised when a step action is unknown or cannot be registered."""
+
+
 class StepExecutionError(FlowlineError):
     """Raised when a workflow step cannot be executed."""
 
