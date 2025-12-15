@@ -46,6 +46,14 @@ class StepExecutionError(FlowlineError):
         super().__init__(f"step '{step_id}' ({action}) failed: {reason}")
 
 
+class ContextError(StepExecutionError):
+    """Raised when a placeholder references a key missing from the context."""
+
+    def __init__(self, step_id: str, action: str, key: str) -> None:
+        self.key = key
+        super().__init__(step_id, action, f"unknown context key '{key}'")
+
+
 class AssertionFailure(StepExecutionError):
     """Raised when an ``assert`` step does not hold."""
 
