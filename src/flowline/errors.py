@@ -59,3 +59,7 @@ class AssertionFailure(StepExecutionError):
 
     def __init__(self, step_id: str, reason: str) -> None:
         super().__init__(step_id, "assert", reason)
+
+
+class StepIOError(StepExecutionError):
+    """Raised when a file step cannot read, write, or validate its target."""
