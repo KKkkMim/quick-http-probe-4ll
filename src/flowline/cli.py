@@ -11,7 +11,6 @@ from typing import Sequence
 
 from . import __version__
 from .config import load_default_workflow, load_workflow
-from .engine import SequentialExecutor
 from .errors import FlowlineError, StepExecutionError
 
 DEFAULT_CONFIG = "config/default.json"
