@@ -64,7 +64,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             output=io.StringIO() if args.json_output else None,
             verbose=args.verbose,
         )
-        result = executor.run(workflow)
+        plan = plan_workflow(workflow, registry=executor.registry)
+        result = executor.run(plan)
     except FlowlineError as exc:
         print(_format_error(exc), file=sys.stderr)
         return 1
