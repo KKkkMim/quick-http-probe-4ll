@@ -45,3 +45,22 @@ class ExecutorTests(unittest.TestCase):
             plan = plan_workflow(workflow)
             SequentialExecutor(output=io.StringIO()).run(plan)
             self.assertEqual((base / "n.txt").read_text(encoding="utf-8"), "ok")
+
+    def test_unregistered_action_in_precomputed_plan_raises(self) -> None:
+        workflow = Workflow.from_dict(
+            {"name": "custom", "steps": [{"id": "a", "action": "grep", "message": "x"}]}
+        )
+        # Construct a plan directly to bypass planner validation.
+        from flowline.planner import StepPlan
+
+        plan = ExecutionPlan(
+            workflow_name="custom",
+            steps=(StepPlan(0, workflow.steps[0], frozenset(), frozenset()),),
+        )
+        with self.assertRaises(RegistryError):
+            SequentialExecutor(output=io.StringIO()).run(plan)
+
+    def test_facade_exports_components(self) -> None:
+        self.assertEqual(DEFAULT_MAX_READ_BYTES, 10 * 1024 * 1024)
+        self.assertEqual(default_registry().actions(), ("assert", "echo", "read_file", "set", "write_file"))
+
