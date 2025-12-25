@@ -64,3 +64,27 @@ class ExecutorTests(unittest.TestCase):
         self.assertEqual(DEFAULT_MAX_READ_BYTES, 10 * 1024 * 1024)
         self.assertEqual(default_registry().actions(), ("assert", "echo", "read_file", "set", "write_file"))
 
+    def test_context_error_is_step_execution_error(self) -> None:
+        workflow = Workflow.from_dict(
+            {"name": "bad", "steps": [{"id": "e", "action": "echo", "message": "{nope}"}]}
+        )
+        with self.assertRaises(ContextError) as ctx:
+            run_workflow(workflow, output=io.StringIO())
+        self.assertIsInstance(ctx.exception, StepExecutionError)
+        self.assertEqual(ctx.exception.step_id, "e")
+
+    def test_read_file_size_limit_raises_step_io_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "big.txt").write_text("x" * 32, encoding="utf-8")
+            workflow = Workflow.from_dict(
+                {
+                    "name": "big",
+                    "steps": [{"id": "r", "action": "read_file", "path": "big.txt", "key": "data"}],
+                },
+                base_dir=base,
+            )
+            with self.assertRaises(StepIOError) as ctx:
+                run_workflow(workflow, output=io.StringIO(), max_read_bytes=8)
+            self.assertIn("max_read_bytes", str(ctx.exception))
+
