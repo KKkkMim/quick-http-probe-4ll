@@ -88,3 +88,25 @@ class ExecutorTests(unittest.TestCase):
                 run_workflow(workflow, output=io.StringIO(), max_read_bytes=8)
             self.assertIn("max_read_bytes", str(ctx.exception))
 
+    def test_executor_rejects_invalid_max_read_bytes(self) -> None:
+        with self.assertRaises(ValueError):
+            SequentialExecutor(max_read_bytes=-1)
+
+    def test_custom_registry_via_facade(self) -> None:
+        registry = StepRegistry()
+        registry.register("echo", lambda step, ctx: "custom")
+        workflow = Workflow.from_dict(
+            {"name": "x", "steps": [{"id": "s", "action": "echo", "message": "ignored"}]}
+        )
+        result = run_workflow(workflow, output=io.StringIO(), registry=registry)
+        self.assertEqual(result.step_results[0].output, "custom")
+
+    def test_execution_context_can_be_used_directly(self) -> None:
+        context = ExecutionContext({"name": "Ada"})
+        self.assertEqual(context.resolve("{name}", step_id="s", action="echo"), "Ada")
+        context.set("greeting", "Hello, {name}")
+        self.assertEqual(context.snapshot()["greeting"], "Hello, {name}")
+
+
+if __name__ == "__main__":
+    unittest.main()
