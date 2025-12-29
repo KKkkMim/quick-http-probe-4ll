@@ -44,3 +44,27 @@ class RegistryTests(unittest.TestCase):
         with self.assertRaises(RegistryError):
             registry.register("echo", None)  # type: ignore[arg-type]
 
+    def test_duplicate_registration_requires_overwrite(self) -> None:
+        registry = default_registry()
+        with self.assertRaises(RegistryError):
+            registry.register("echo", lambda step, ctx: "override")
+        registry.register("echo", lambda step, ctx: "override", overwrite=True)
+        workflow = Workflow.from_dict(
+            {"name": "custom", "steps": [{"id": "s", "action": "echo", "message": "ignored"}]}
+        )
+        from flowline.executor import SequentialExecutor
+
+        result = SequentialExecutor(output=io.StringIO(), registry=registry).run(workflow)
+        self.assertEqual(result.step_results[0].output, "override")
+        self.assertEqual(default_registry().actions(), registry.actions())
+
+    def test_copy_is_independent(self) -> None:
+        original = default_registry()
+        cloned = original.copy()
+        cloned.register("custom", lambda step, ctx: "ok")
+        self.assertTrue(cloned.supports("custom"))
+        self.assertFalse(original.supports("custom"))
+
+    def test_custom_action_in_executor(self) -> None:
+        def shout(step: Step, ctx) -> str:
+            return str(ctx.resolve(step.message, step_id=step.id, action=step.action)).upper()
