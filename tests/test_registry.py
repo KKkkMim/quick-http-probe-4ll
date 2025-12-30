@@ -68,3 +68,35 @@ class RegistryTests(unittest.TestCase):
     def test_custom_action_in_executor(self) -> None:
         def shout(step: Step, ctx) -> str:
             return str(ctx.resolve(step.message, step_id=step.id, action=step.action)).upper()
+
+        registry = default_registry()
+        registry.register("shout", shout)
+        workflow = Workflow.from_dict(
+            {
+                "name": "custom-action",
+                "steps": [
+                    {"id": "a", "action": "set", "key": "word", "value": "hi"},
+                    {"id": "b", "action": "shout", "message": "{word}"},
+                ],
+            }
+        )
+        from flowline.executor import SequentialExecutor
+
+        result = SequentialExecutor(output=io.StringIO(), registry=registry).run(workflow)
+        self.assertEqual(result.step_results[1].output, "HI")
+
+
+class ErrorHierarchyTests(unittest.TestCase):
+    def test_all_errors_derive_from_flowline_error(self) -> None:
+        for error_cls in (
+            ConfigError,
+            ValidationError,
+            PlanningError,
+            RegistryError,
+            StepExecutionError,
+            ContextError,
+            AssertionFailure,
+            StepIOError,
+        ):
+            with self.subTest(error=error_cls.__name__):
+                self.assertTrue(issubclass(error_cls, FlowlineError))
