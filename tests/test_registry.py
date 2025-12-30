@@ -100,3 +100,24 @@ class ErrorHierarchyTests(unittest.TestCase):
         ):
             with self.subTest(error=error_cls.__name__):
                 self.assertTrue(issubclass(error_cls, FlowlineError))
+
+    def test_step_error_subclasses_keep_step_metadata(self) -> None:
+        context_error = ContextError("s1", "echo", "missing")
+        self.assertEqual((context_error.step_id, context_error.action), ("s1", "echo"))
+        self.assertEqual(context_error.key, "missing")
+        self.assertIsInstance(context_error, StepExecutionError)
+
+        io_error = StepIOError("s2", "read_file", "cannot read")
+        self.assertEqual((io_error.step_id, io_error.action), ("s2", "read_file"))
+        self.assertIn("cannot read", str(io_error))
+
+        assertion = AssertionFailure("s3", "mismatch")
+        self.assertEqual((assertion.step_id, assertion.action), ("s3", "assert"))
+
+    def test_planning_error_message_includes_step_when_present(self) -> None:
+        self.assertIn("step 's1'", str(PlanningError("bad", step_id="s1")))
+        self.assertNotIn("step '", str(PlanningError("bad")))
+
+
+if __name__ == "__main__":
+    unittest.main()
