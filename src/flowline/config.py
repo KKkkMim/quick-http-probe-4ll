@@ -17,8 +17,15 @@ from .validation import (
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "default.json"
 
 
-def parse_workflow(data: Any, *, source: str = "<memory>", base_dir: Path | None = None) -> Workflow:
-    """Validate a decoded JSON object and build a :class:`Workflow`."""
+def parse_workflow(
+    data: Any,
+    *,
+    source: str = "<memory>",
+    base_dir: Path | None = None,
+    known_keys: frozenset[str] | set[str] | None = None,
+) -> Workflow:
+    """Validate a decoded JSON object against the schema and build a :class:`Workflow`."""
+    validate_data(data, base_dir=base_dir, known_keys=known_keys)
     try:
         return Workflow.from_dict(data, base_dir=base_dir)
     except ValidationError as exc:
