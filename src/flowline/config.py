@@ -29,7 +29,12 @@ def parse_workflow(
     try:
         return Workflow.from_dict(data, base_dir=base_dir)
     except ValidationError as exc:
-        raise ValidationError(f"invalid workflow in {source}: {exc}") from exc
+        raise ValidationError(
+            f"invalid workflow in {source}: {exc}",
+            reason=exc.reason,
+            path=exc.path,
+            step_id=exc.step_id,
+        ) from exc
 
 
 def load_workflow(path: str | Path) -> Workflow:
