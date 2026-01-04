@@ -37,7 +37,7 @@ def parse_workflow(
         ) from exc
 
 
-def load_workflow(path: str | Path) -> Workflow:
+def load_workflow(path: str | Path, *, known_keys: frozenset[str] | set[str] | None = None) -> Workflow:
     """Read and validate a workflow JSON file.
 
     The parent directory of ``path`` is attached as ``base_dir`` so relative
