@@ -59,7 +59,8 @@ def load_workflow(path: str | Path, *, known_keys: frozenset[str] | set[str] | N
     return parse_workflow(
         data,
         source=str(config_path),
-        base_dir=config_path.resolve().parent,
+        base_dir=base_dir,
+        known_keys=known_keys,
     )
 
 
