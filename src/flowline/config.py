@@ -51,9 +51,11 @@ def load_workflow(path: str | Path, *, known_keys: frozenset[str] | set[str] | N
     except UnicodeDecodeError as exc:
         raise ConfigError(f"config '{config_path}' is not valid UTF-8: {exc}") from exc
     try:
-        data = json.loads(raw)
-    except json.JSONDecodeError as exc:
-        raise ConfigError(f"invalid JSON in '{config_path}': {exc}") from exc
+        data = validate_json_syntax(raw, source=str(config_path))
+    except ConfigError as exc:
+        raise ConfigError(str(exc), reason=REASON_INVALID_JSON) from exc
+    base_dir = config_path.resolve().parent
+    validate_data(data, base_dir=base_dir, known_keys=known_keys)
     return parse_workflow(
         data,
         source=str(config_path),
