@@ -6,6 +6,13 @@ from .config import load_default_workflow, load_workflow
 from .context import ExecutionContext
 from .engine import SequentialExecutor, run_workflow
 from .errors import (
+    EXIT_CONFIG,
+    EXIT_EXECUTION,
+    EXIT_OK,
+    EXIT_PLANNING,
+    EXIT_UNEXPECTED,
+    EXIT_USAGE,
+    EXIT_VALIDATION,
     AssertionFailure,
     ConfigError,
     ContextError,
