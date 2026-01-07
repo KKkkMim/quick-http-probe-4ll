@@ -22,6 +22,7 @@ from .errors import (
     StepExecutionError,
     StepIOError,
     ValidationError,
+    exit_code_for,
 )
 from .executor import SequentialExecutor as Executor
 from .models import RunResult, Step, StepResult, Workflow
