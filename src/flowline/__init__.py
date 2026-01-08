@@ -28,6 +28,7 @@ from .executor import SequentialExecutor as Executor
 from .models import RunResult, Step, StepResult, Workflow
 from .planner import ExecutionPlan, StepPlan, plan_workflow
 from .steps.registry import StepRegistry, default_registry
+from .validation import check_path_safety, validate_data, validate_json_syntax, validate_workflow
 
 __version__ = "0.1.0"
 
