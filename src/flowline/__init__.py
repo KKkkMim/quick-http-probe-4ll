@@ -33,6 +33,13 @@ from .validation import check_path_safety, validate_data, validate_json_syntax, 
 __version__ = "0.1.0"
 
 __all__ = [
+    "EXIT_CONFIG",
+    "EXIT_EXECUTION",
+    "EXIT_OK",
+    "EXIT_PLANNING",
+    "EXIT_UNEXPECTED",
+    "EXIT_USAGE",
+    "EXIT_VALIDATION",
     "AssertionFailure",
     "ConfigError",
     "ContextError",
