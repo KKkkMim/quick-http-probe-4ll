@@ -60,6 +60,7 @@ __all__ = [
     "ValidationError",
     "Workflow",
     "__version__",
+    "check_path_safety",
     "default_registry",
     "load_default_workflow",
     "load_workflow",
