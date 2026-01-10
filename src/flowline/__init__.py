@@ -62,6 +62,7 @@ __all__ = [
     "__version__",
     "check_path_safety",
     "default_registry",
+    "exit_code_for",
     "load_default_workflow",
     "load_workflow",
     "plan_workflow",
