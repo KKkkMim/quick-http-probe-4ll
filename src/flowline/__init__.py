@@ -67,4 +67,7 @@ __all__ = [
     "load_workflow",
     "plan_workflow",
     "run_workflow",
+    "validate_data",
+    "validate_json_syntax",
+    "validate_workflow",
 ]
