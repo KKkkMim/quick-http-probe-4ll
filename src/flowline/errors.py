@@ -7,6 +7,14 @@ callers and the CLI agree on a single error contract.
 
 from __future__ import annotations
 
+EXIT_OK = 0
+EXIT_UNEXPECTED = 1
+EXIT_USAGE = 2
+EXIT_CONFIG = 3
+EXIT_VALIDATION = 4
+EXIT_PLANNING = 5
+EXIT_EXECUTION = 6
+
 
 class FlowlineError(Exception):
     """Base class for all expected Flowline failures."""
