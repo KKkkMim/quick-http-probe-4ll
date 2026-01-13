@@ -1,7 +1,8 @@
 """Exception hierarchy, stable error codes, and CLI exit status mapping.
 
-All expected failures derive from :class:`FlowlineError` so callers (and the CLI)
-can handle configuration, planning, registry, and execution failures uniformly.
+All expected failures derive from :class:`FlowlineError`. Each exception class
+carries a stable ``error_code`` string and a ``exit_code`` integer so library
+callers and the CLI agree on a single error contract.
 """
 
 from __future__ import annotations
