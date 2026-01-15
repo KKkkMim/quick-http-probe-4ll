@@ -19,6 +19,13 @@ EXIT_EXECUTION = 6
 class FlowlineError(Exception):
     """Base class for all expected Flowline failures."""
 
+    error_code: str = "FLOWLINE_ERROR"
+    exit_code: int = EXIT_UNEXPECTED
+
+    def __init__(self, message: str, *, reason: str | None = None) -> None:
+        self.reason: str = reason or self.error_code
+        super().__init__(message)
+
 
 class ConfigError(FlowlineError):
     """Raised when a configuration file cannot be read or parsed."""
