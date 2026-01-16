@@ -28,7 +28,10 @@ class FlowlineError(Exception):
 
 
 class ConfigError(FlowlineError):
-    """Raised when a configuration file cannot be read or parsed."""
+    """Raised when a configuration file cannot be read, decoded, or parsed as JSON."""
+
+    error_code = "CONFIG_ERROR"
+    exit_code = EXIT_CONFIG
 
 
 class ValidationError(FlowlineError):
