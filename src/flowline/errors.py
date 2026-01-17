@@ -35,7 +35,22 @@ class ConfigError(FlowlineError):
 
 
 class ValidationError(FlowlineError):
-    """Raised when workflow or step data does not satisfy the schema."""
+    """Raised when workflow or step data does not satisfy the schema or semantics."""
+
+    error_code = "VALIDATION_ERROR"
+    exit_code = EXIT_VALIDATION
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        reason: str | None = None,
+        path: str = "$",
+        step_id: str | None = None,
+    ) -> None:
+        self.path = path
+        self.step_id = step_id
+        super().__init__(message, reason=reason)
 
 
 class PlanningError(FlowlineError):
