@@ -56,6 +56,9 @@ class ValidationError(FlowlineError):
 class PlanningError(FlowlineError):
     """Raised when a workflow cannot be turned into an execution plan."""
 
+    error_code = "PLANNING_ERROR"
+    exit_code = EXIT_PLANNING
+
     def __init__(self, reason: str, *, step_id: str | None = None) -> None:
         self.reason = reason
         self.step_id = step_id
