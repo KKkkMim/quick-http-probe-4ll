@@ -60,7 +60,6 @@ class PlanningError(FlowlineError):
     exit_code = EXIT_PLANNING
 
     def __init__(self, reason: str, *, step_id: str | None = None) -> None:
-        self.reason = reason
         self.step_id = step_id
         if step_id is None:
             message = f"workflow planning failed: {reason}"
