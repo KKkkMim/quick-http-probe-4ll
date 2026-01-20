@@ -61,11 +61,12 @@ class PlanningError(FlowlineError):
 
     def __init__(self, reason: str, *, step_id: str | None = None) -> None:
         self.step_id = step_id
-        if step_id is None:
-            message = f"workflow planning failed: {reason}"
-        else:
-            message = f"workflow planning failed at step '{step_id}': {reason}"
-        super().__init__(message)
+        message = (
+            f"workflow planning failed: {reason}"
+            if step_id is None
+            else f"workflow planning failed at step '{step_id}': {reason}"
+        )
+        super().__init__(message, reason="PLAN_FAILED")
 
 
 class RegistryError(FlowlineError):
