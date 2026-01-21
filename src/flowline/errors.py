@@ -72,6 +72,9 @@ class PlanningError(FlowlineError):
 class RegistryError(FlowlineError):
     """Raised when a step action is unknown or cannot be registered."""
 
+    error_code = "REGISTRY_ERROR"
+    exit_code = EXIT_PLANNING
+
 
 class StepExecutionError(FlowlineError):
     """Raised when a workflow step cannot be executed."""
