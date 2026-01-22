@@ -79,7 +79,10 @@ class RegistryError(FlowlineError):
 class StepExecutionError(FlowlineError):
     """Raised when a workflow step cannot be executed."""
 
-    def __init__(self, step_id: str, action: str, reason: str) -> None:
+    error_code = "STEP_EXECUTION_ERROR"
+    exit_code = EXIT_EXECUTION
+
+    def __init__(self, step_id: str, action: str, reason: str, *, error_code: str | None = None) -> None:
         self.step_id = step_id
         self.action = action
         self.reason = reason
