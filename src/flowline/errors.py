@@ -85,8 +85,9 @@ class StepExecutionError(FlowlineError):
     def __init__(self, step_id: str, action: str, reason: str, *, error_code: str | None = None) -> None:
         self.step_id = step_id
         self.action = action
-        self.reason = reason
-        super().__init__(f"step '{step_id}' ({action}) failed: {reason}")
+        if error_code is not None:
+            self.error_code = error_code
+        super().__init__(f"step '{step_id}' ({action}) failed: {reason}", reason=reason)
 
 
 class ContextError(StepExecutionError):
