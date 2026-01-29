@@ -93,6 +93,8 @@ class StepExecutionError(FlowlineError):
 class ContextError(StepExecutionError):
     """Raised when a placeholder references a key missing from the context."""
 
+    error_code = "CONTEXT_ERROR"
+
     def __init__(self, step_id: str, action: str, key: str) -> None:
         self.key = key
         super().__init__(step_id, action, f"unknown context key '{key}'")
