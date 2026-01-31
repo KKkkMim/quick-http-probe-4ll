@@ -103,6 +103,8 @@ class ContextError(StepExecutionError):
 class AssertionFailure(StepExecutionError):
     """Raised when an ``assert`` step does not hold."""
 
+    error_code = "ASSERTION_FAILURE"
+
     def __init__(self, step_id: str, reason: str) -> None:
         super().__init__(step_id, "assert", reason)
 
