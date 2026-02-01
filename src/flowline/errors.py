@@ -111,3 +111,12 @@ class AssertionFailure(StepExecutionError):
 
 class StepIOError(StepExecutionError):
     """Raised when a file step cannot read, write, or validate its target."""
+
+    error_code = "STEP_IO_ERROR"
+
+
+def exit_code_for(exc: BaseException) -> int:
+    """Map an exception to the stable process exit status."""
+    if isinstance(exc, FlowlineError):
+        return exc.exit_code
+    return EXIT_UNEXPECTED
