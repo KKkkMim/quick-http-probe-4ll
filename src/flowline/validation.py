@@ -119,3 +119,116 @@ def _validate_schema(
     if "$ref" in schema:
         _validate_schema(instance, _resolve_ref(schema["$ref"], root), path, root, step_id=step_id)
         return
+
+    if "const" in schema and instance != schema["const"]:
+        _fail(
+            f"{path} must be {schema['const']!r}",
+            path=path,
+            reason=REASON_INVALID_ARGUMENT,
+            step_id=step_id,
+        )
+
+    expected = schema.get("type")
+    if expected is not None:
+        allowed = (expected,) if isinstance(expected, str) else tuple(expected)
+        actual = _json_type(instance)
+        ok = actual in allowed or (actual == "integer" and "number" in allowed)
+        if not ok:
+            _fail(
+                f"{path} must be {' or '.join(allowed)}, got {actual}",
+                path=path,
+                reason=REASON_INVALID_TYPE,
+                step_id=step_id,
+            )
+
+    if isinstance(instance, str):
+        if "minLength" in schema and len(instance) < schema["minLength"] and not instance.strip():
+            _fail(f"{path} must not be blank", path=path, reason=REASON_INVALID_ARGUMENT, step_id=step_id)
+        if "maxLength" in schema and len(instance) > schema["maxLength"]:
+            _fail(
+                f"{path} exceeds maxLength {schema['maxLength']}",
+                path=path,
+                reason=REASON_INVALID_ARGUMENT,
+                step_id=step_id,
+            )
+        pattern = schema.get("pattern")
+        if pattern is not None and not re.search(pattern, instance):
+            _fail(
+                f"{path} value {instance!r} does not match required format",
+                path=path,
+                reason=REASON_INVALID_ARGUMENT,
+                step_id=step_id,
+            )
+
+    if isinstance(instance, list):
+        if "minItems" in schema and len(instance) < schema["minItems"]:
+            _fail(
+                f"{path} must contain at least {schema['minItems']} item(s)",
+                path=path,
+                reason=REASON_EMPTY_WORKFLOW if path == "$.steps" else REASON_INVALID_ARGUMENT,
+                step_id=step_id,
+            )
+        if "maxItems" in schema and len(instance) > schema["maxItems"]:
+            _fail(
+                f"{path} must contain at most {schema['maxItems']} item(s)",
+                path=path,
+                reason=REASON_INVALID_ARGUMENT,
+                step_id=step_id,
+            )
+        item_schema = schema.get("items")
+        if isinstance(item_schema, dict):
+            for index, item in enumerate(instance):
+                _validate_schema(item, item_schema, f"{path}[{index}]", root)
+        elif isinstance(item_schema, list):
+            for index, (item, sub_schema) in enumerate(zip(instance, item_schema)):
+                _validate_schema(item, sub_schema, f"{path}[{index}]", root)
+
+    if isinstance(instance, dict):
+        properties: dict[str, Any] = schema.get("properties", {})
+        required: list[str] = schema.get("required", [])
+        for key in required:
+            if key not in instance:
+                _fail(
+                    f"{path} is missing required field '{key}'",
+                    path=path,
+                    reason=REASON_MISSING_FIELD,
+                    step_id=step_id,
+                )
+        if schema.get("additionalProperties") is False:
+            unknown = sorted(set(instance) - set(properties))
+            if unknown:
+                _fail(
+                    f"{path} contains unsupported field(s): {', '.join(unknown)}",
+                    path=path,
+                    reason=REASON_UNKNOWN_FIELD,
+                    step_id=step_id,
+                )
+        for key, sub_schema in properties.items():
+            if key in instance:
+                _validate_schema(
+                    instance[key],
+                    sub_schema,
+                    f"{path}.{key}",
+                    root,
+                    step_id=step_id if key != "id" else str(instance[key]),
+                )
+
+    if "oneOf" in schema:
+        matches = 0
+        errors: list[str] = []
+        for sub_schema in schema["oneOf"]:
+            try:
+                _validate_schema(instance, sub_schema, path, root)
+            except ValidationError as exc:
+                errors.append(exc.reason)
+            else:
+                matches += 1
+        if matches == 0:
+            _describe_step_failure(instance, path, errors)
+        elif matches > 1:
+            _fail(
+                f"{path} matches multiple step definitions",
+                path=path,
+                reason=REASON_INVALID_SCHEMA,
+                step_id=step_id,
+            )
