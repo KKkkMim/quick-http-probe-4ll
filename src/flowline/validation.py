@@ -232,3 +232,110 @@ def _validate_schema(
                 reason=REASON_INVALID_SCHEMA,
                 step_id=step_id,
             )
+
+
+def _describe_step_failure(instance: Any, path: str, errors: list[str]) -> None:
+    """Produce a specific diagnostic for a step that failed all ``oneOf`` variants."""
+    if not isinstance(instance, dict):
+        _fail(f"{path} must be a JSON object", path=path, reason=REASON_INVALID_TYPE)
+    step_id = str(instance.get("id")) if isinstance(instance.get("id"), str) and instance["id"] else None
+    unknown = sorted(set(instance) - STEP_FIELDS)
+    if unknown:
+        _fail(
+            f"{path} contains unsupported field(s): {', '.join(unknown)}",
+            path=path,
+            reason=REASON_UNKNOWN_FIELD,
+            step_id=step_id,
+        )
+    for field in ("id", "action"):
+        if field not in instance:
+            _fail(
+                f"{path} is missing required field '{field}'",
+                path=path,
+                reason=REASON_MISSING_FIELD,
+                step_id=step_id,
+            )
+    action = instance["action"]
+    if not isinstance(action, str) or action not in SUPPORTED_ACTIONS:
+        _fail(
+            f"{path}.action has unsupported action {action!r}; "
+            f"expected one of {', '.join(sorted(SUPPORTED_ACTIONS))}",
+            path=f"{path}.action",
+            reason=REASON_UNSUPPORTED_ACTION,
+            step_id=step_id,
+        )
+    required_by_action: dict[str, tuple[str, ...]] = {
+        "echo": ("message",),
+        "set": ("key", "value"),
+        "assert": ("key", "expected"),
+        "read_file": ("path", "key"),
+        "write_file": ("path", "message"),
+    }
+    for field in required_by_action[action]:
+        if field not in instance:
+            _fail(
+                f"{path} is missing required field '{field}' for action '{action}'",
+                path=path,
+                reason=REASON_MISSING_FIELD,
+                step_id=step_id,
+            )
+    for field, value in instance.items():
+        if field == "message" and not isinstance(value, str):
+            _fail(
+                f"{path}.message must be a string",
+                path=f"{path}.message",
+                reason=REASON_INVALID_TYPE,
+                step_id=step_id,
+            )
+        if field in ("key", "path", "id") and not isinstance(value, str):
+            _fail(
+                f"{path}.{field} must be a string",
+                path=f"{path}.{field}",
+                reason=REASON_INVALID_TYPE,
+                step_id=step_id,
+            )
+    _fail(
+        f"{path} is not a valid '{action}' step ({'; '.join(errors)})",
+        path=path,
+        reason=REASON_INVALID_ARGUMENT,
+        step_id=step_id,
+    )
+
+
+def _check_json_value(value: Any, path: str, *, seen: set[int] | None = None, step_id: str | None = None) -> None:
+    """Ensure a value can be represented in JSON without NaN, Infinity, or cycles."""
+    if value is None or isinstance(value, (bool, int, str)):
+        return
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            _fail(f"{path} must be a finite number", path=path, reason=REASON_INVALID_ARGUMENT, step_id=step_id)
+        return
+    seen = seen if seen is not None else set()
+    if isinstance(value, (list, dict)):
+        marker = id(value)
+        if marker in seen:
+            _fail(f"{path} contains a circular reference", path=path, reason=REASON_INVALID_ARGUMENT, step_id=step_id)
+        seen.add(marker)
+        if isinstance(value, list):
+            for index, item in enumerate(value):
+                _check_json_value(item, f"{path}[{index}]", seen=seen, step_id=step_id)
+        else:
+            for key, item in value.items():
+                if not isinstance(key, str):
+                    _fail(
+                        f"{path} object keys must be strings",
+                        path=path,
+                        reason=REASON_INVALID_ARGUMENT,
+                        step_id=step_id,
+                    )
+                _check_json_value(item, f"{path}.{key}", seen=seen, step_id=step_id)
+        seen.remove(marker)
+        return
+    _fail(
+        f"{path} contains a non-JSON value of type {type(value).__name__}",
+        path=path,
+        reason=REASON_INVALID_ARGUMENT,
+        step_id=step_id,
+    )
+
+
