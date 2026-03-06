@@ -452,3 +452,124 @@ def _check_workflow_semantics(
         _fail("$.steps must be a list", path="$.steps", reason=REASON_INVALID_TYPE)
     if not steps and not allow_empty_steps:
         _fail("$.steps must contain at least one step", path="$.steps", reason=REASON_EMPTY_WORKFLOW)
+
+    seen: set[str] = set()
+    for index, step in enumerate(steps):
+        path = f"$.steps[{index}]"
+        if not isinstance(step, dict):
+            _fail(f"{path} must be a JSON object", path=path, reason=REASON_INVALID_TYPE)
+        step_id = step.get("id")
+        if not isinstance(step_id, str) or not step_id.strip():
+            _fail(f"{path}.id must be a non-empty string", path=f"{path}.id", reason=REASON_INVALID_ARGUMENT)
+        if step_id in seen:
+            _fail(
+                f"{path}.id duplicates step id '{step_id}'",
+                path=f"{path}.id",
+                reason=REASON_DUPLICATE_STEP_ID,
+                step_id=step_id,
+            )
+        seen.add(step_id)
+
+        action = step.get("action")
+        if action not in SUPPORTED_ACTIONS:
+            _fail(
+                f"{path}.action has unsupported action {action!r}; "
+                f"expected one of {', '.join(sorted(SUPPORTED_ACTIONS))}",
+                path=f"{path}.action",
+                reason=REASON_UNSUPPORTED_ACTION,
+                step_id=step_id,
+            )
+        if "key" in step:
+            key = step["key"]
+            if not isinstance(key, str) or not _KEY_NAME.fullmatch(key):
+                _fail(
+                    f"{path}.key must be a valid context key name",
+                    path=f"{path}.key",
+                    reason=REASON_INVALID_ARGUMENT,
+                    step_id=step_id,
+                )
+        for field in ("value", "expected"):
+            if field in step:
+                _check_json_value(step[field], f"{path}.{field}", step_id=step_id)
+        if "message" in step:
+            if not isinstance(step["message"], str):
+                _fail(
+                    f"{path}.message must be a string",
+                    path=f"{path}.message",
+                    reason=REASON_INVALID_TYPE,
+                    step_id=step_id,
+                )
+            if _CONTROL_CHARS.search(step["message"].replace("\n", "").replace("\t", "")):
+                _fail(
+                    f"{path}.message contains control characters",
+                    path=f"{path}.message",
+                    reason=REASON_INVALID_ARGUMENT,
+                    step_id=step_id,
+                )
+        if "path" in step:
+            check_path_safety(
+                step["path"],
+                base_dir=base_dir,
+                path=f"{path}.path",
+                step_id=step_id,
+            )
+    _check_dependencies(steps, known_keys=known_keys)
+
+
+def validate_data(
+    data: Any,
+    *,
+    base_dir: Path | None = None,
+    known_keys: frozenset[str] | set[str] | None = None,
+    allow_empty_steps: bool = False,
+) -> dict[str, Any]:
+    """Validate a decoded workflow object against the schema and semantic rules.
+
+    Returns the original ``data`` unchanged on success. Pass ``known_keys`` when
+    the caller will seed the execution context with initial values.
+    """
+    schema = load_schema()
+    _validate_schema(data, schema, "$", schema)
+    initial = frozenset(known_keys) if known_keys is not None else frozenset()
+    assert isinstance(data, dict)
+    _check_workflow_semantics(data, base_dir=base_dir, known_keys=initial, allow_empty_steps=allow_empty_steps)
+    return data
+
+
+def validate_workflow(
+    workflow: Any,
+    *,
+    known_keys: frozenset[str] | set[str] | None = None,
+) -> None:
+    """Apply the full validation contract to an already constructed :class:`Workflow`.
+
+    Programmatic construction allows empty step lists; this function enforces
+    the CLI/config contract including non-empty workflows.
+    """
+    validate_data(
+        workflow.to_dict(),
+        base_dir=workflow.base_dir,
+        known_keys=known_keys,
+        allow_empty_steps=False,
+    )
+
+
+__all__ = [
+    "REASON_DUPLICATE_STEP_ID",
+    "REASON_EMPTY_WORKFLOW",
+    "REASON_INVALID_ARGUMENT",
+    "REASON_INVALID_JSON",
+    "REASON_INVALID_SCHEMA",
+    "REASON_INVALID_TYPE",
+    "REASON_MALFORMED_DEPENDENCY",
+    "REASON_MISSING_FIELD",
+    "REASON_UNSAFE_PATH",
+    "REASON_UNSUPPORTED_ACTION",
+    "REASON_UNKNOWN_FIELD",
+    "SCHEMA_PATH",
+    "check_path_safety",
+    "load_schema",
+    "validate_data",
+    "validate_json_syntax",
+    "validate_workflow",
+]
