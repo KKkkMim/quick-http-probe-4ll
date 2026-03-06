@@ -339,3 +339,116 @@ def _check_json_value(value: Any, path: str, *, seen: set[int] | None = None, st
     )
 
 
+def check_path_safety(
+    raw_path: str,
+    *,
+    base_dir: Path | None = None,
+    path: str = "$",
+    step_id: str | None = None,
+) -> Path:
+    """Validate that ``raw_path`` stays inside the workflow directory.
+
+    Rejects absolute paths, Windows drive prefixes, parent traversal, UNC paths,
+    control characters, and symlinks that escape ``base_dir``. Raises
+    :class:`~flowline.errors.ValidationError` on unsafe paths.
+    """
+    if not isinstance(raw_path, str) or not raw_path.strip():
+        _fail(f"{path} must be a non-empty string", path=path, reason=REASON_INVALID_ARGUMENT, step_id=step_id)
+    if _CONTROL_CHARS.search(raw_path):
+        _fail(f"{path} contains control characters", path=path, reason=REASON_UNSAFE_PATH, step_id=step_id)
+    if raw_path.startswith(("/", "\\")) or _DRIVE_LETTER.match(raw_path) or "\\" in raw_path:
+        _fail(
+            f"{path} must be a relative POSIX path without drive or UNC prefixes: {raw_path!r}",
+            path=path,
+            reason=REASON_UNSAFE_PATH,
+            step_id=step_id,
+        )
+    parts = PureWindowsPath(raw_path).parts + Path(raw_path).parts
+    if ".." in parts:
+        _fail(
+            f"{path} must not contain '..' traversal: {raw_path!r}",
+            path=path,
+            reason=REASON_UNSAFE_PATH,
+            step_id=step_id,
+        )
+    candidate = Path(raw_path)
+    if base_dir is not None:
+        root = Path(base_dir).resolve()
+        resolved = (root / candidate).resolve()
+        try:
+            resolved.relative_to(root)
+        except ValueError:
+            _fail(
+                f"{path} escapes the workflow directory: {raw_path!r}",
+                path=path,
+                reason=REASON_UNSAFE_PATH,
+                step_id=step_id,
+            )
+        return candidate
+    return candidate
+
+
+def _referenced_keys(value: Any) -> frozenset[str]:
+    if isinstance(value, str):
+        return frozenset(match.group(1) for match in PLACEHOLDER.finditer(value))
+    if isinstance(value, list):
+        return frozenset().union(*(_referenced_keys(item) for item in value)) if value else frozenset()
+    if isinstance(value, dict):
+        return frozenset().union(*(_referenced_keys(item) for item in value.values())) if value else frozenset()
+    return frozenset()
+
+
+def _step_read_keys(step: dict[str, Any]) -> frozenset[str]:
+    keys: set[str] = set()
+    for field in TEMPLATED_FIELDS:
+        keys.update(_referenced_keys(step.get(field)))
+    # An assert step also depends on the context key it checks.
+    if step["action"] == "assert":
+        keys.add(step["key"])
+    return frozenset(keys)
+
+
+def _step_written_keys(step: dict[str, Any]) -> frozenset[str]:
+    return frozenset({step["key"]}) if "key" in step else frozenset()
+
+
+def _check_dependencies(
+    steps: list[dict[str, Any]],
+    *,
+    known_keys: frozenset[str],
+) -> None:
+    """Detect self-references, forward references, and undeclared context keys."""
+    available = set(known_keys)
+    for index, step in enumerate(steps):
+        step_id = step["id"]
+        path = f"$.steps[{index}]"
+        reads = _step_read_keys(step)
+        writes = _step_written_keys(step)
+        # A step's own output key cannot be a dependency of its own arguments.
+        missing = (reads - writes - available) if step["action"] == "set" else (reads - available)
+        if missing:
+            _fail(
+                f"{path} ('{step_id}') references undefined context key(s) before they are set: "
+                f"{', '.join(sorted(missing))}",
+                path=path,
+                reason=REASON_MALFORMED_DEPENDENCY,
+                step_id=step_id,
+            )
+        available.update(writes)
+
+
+def _check_workflow_semantics(
+    data: dict[str, Any],
+    *,
+    base_dir: Path | None = None,
+    known_keys: frozenset[str] = frozenset(),
+    allow_empty_steps: bool = False,
+) -> None:
+    name = data.get("name")
+    if not isinstance(name, str) or not name.strip():
+        _fail("$.name must be a non-empty string", path="$.name", reason=REASON_INVALID_ARGUMENT)
+    steps = data.get("steps")
+    if not isinstance(steps, list):
+        _fail("$.steps must be a list", path="$.steps", reason=REASON_INVALID_TYPE)
+    if not steps and not allow_empty_steps:
+        _fail("$.steps must contain at least one step", path="$.steps", reason=REASON_EMPTY_WORKFLOW)
