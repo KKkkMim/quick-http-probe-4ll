@@ -49,8 +49,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _format_error(exc: FlowlineError) -> str:
     if isinstance(exc, StepExecutionError):
-        return f"error: step '{exc.step_id}' ({exc.action}) failed: {exc.reason}"
-    return f"error: {exc}"
+        return f"error [{exc.error_code}]: step '{exc.step_id}' ({exc.action}) failed: {exc.reason}"
+    return f"error [{exc.error_code}]: {exc}"
 
 
 def main(argv: Sequence[str] | None = None) -> int:
