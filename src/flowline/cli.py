@@ -54,7 +54,11 @@ def _format_error(exc: FlowlineError) -> str:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as exc:
+        return EXIT_OK if exc.code == 0 else EXIT_USAGE
     try:
         if args.config == DEFAULT_CONFIG and not Path(args.config).is_file():
             workflow = load_default_workflow()
