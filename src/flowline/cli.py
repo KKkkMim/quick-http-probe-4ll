@@ -72,7 +72,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = executor.run(plan)
     except FlowlineError as exc:
         print(_format_error(exc), file=sys.stderr)
-        return 1
+        return exit_code_for(exc)
 
     if args.verbose:
         for step_result in result.step_results:
