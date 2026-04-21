@@ -61,7 +61,7 @@
     "message": {
       "type": "string",
       "maxLength": 65536,
-      "description": "Text template; supports {key} placeholders."
+      "description": "Text template; supports {key} placeholders and ${vars.path} expressions."
     },
     "echo_step": {
       "type": "object",
