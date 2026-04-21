@@ -33,6 +33,11 @@
     }
   },
   "$defs": {
+    "vars": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Initial nested variable tree exposed as ${vars.<path>}."
+    },
     "step_id": {
       "type": "string",
       "minLength": 1,
