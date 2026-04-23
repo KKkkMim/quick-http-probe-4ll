@@ -89,8 +89,6 @@
     },
     "step_control": {
       "type": "object",
-      "required": ["id", "action", "message"],
-      "additionalProperties": false,
       "properties": {
         "id": {"$ref": "#/$defs/step_id"},
         "action": {"const": "echo"},
