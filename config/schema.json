@@ -63,7 +63,31 @@
       "maxLength": 65536,
       "description": "Text template; supports {key} placeholders and ${vars.path} expressions."
     },
-    "echo_step": {
+    "when": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "description": "Condition expression or placeholder that gates step execution."
+    },
+    "retries": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Number of retry attempts after an initial failure (0-10)."
+    },
+    "retry_backoff": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60,
+      "description": "Base delay in seconds between retry attempts (linear backoff)."
+    },
+    "timeout": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 3600,
+      "description": "Per-step timeout in seconds (0 < timeout <= 3600)."
+    },
+    "step_control": {
       "type": "object",
       "required": ["id", "action", "message"],
       "additionalProperties": false,
