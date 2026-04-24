@@ -90,10 +90,27 @@
     "step_control": {
       "type": "object",
       "properties": {
-        "id": {"$ref": "#/$defs/step_id"},
-        "action": {"const": "echo"},
-        "message": {"$ref": "#/$defs/message"}
-      }
+        "when": {"$ref": "#/$defs/when"},
+        "retries": {"$ref": "#/$defs/retries"},
+        "retry_backoff": {"$ref": "#/$defs/retry_backoff"},
+        "timeout": {"$ref": "#/$defs/timeout"}
+      },
+      "additionalProperties": false
+    },
+    "echo_step": {
+      "allOf": [
+        {"$ref": "#/$defs/step_control"},
+        {
+          "type": "object",
+          "required": ["id", "action", "message"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"$ref": "#/$defs/step_id"},
+            "action": {"const": "echo"},
+            "message": {"$ref": "#/$defs/message"}
+          }
+        }
+      ]
     },
     "set_step": {
       "type": "object",
