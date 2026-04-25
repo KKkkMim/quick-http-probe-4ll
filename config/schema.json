@@ -113,15 +113,20 @@
       ]
     },
     "set_step": {
-      "type": "object",
-      "required": ["id", "action", "key", "value"],
-      "additionalProperties": false,
-      "properties": {
-        "id": {"$ref": "#/$defs/step_id"},
-        "action": {"const": "set"},
-        "key": {"$ref": "#/$defs/context_key"},
-        "value": {}
-      }
+      "allOf": [
+        {"$ref": "#/$defs/step_control"},
+        {
+          "type": "object",
+          "required": ["id", "action", "key", "value"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"$ref": "#/$defs/step_id"},
+            "action": {"const": "set"},
+            "key": {"$ref": "#/$defs/context_key"},
+            "value": {}
+          }
+        }
+      ]
     },
     "assert_step": {
       "type": "object",
