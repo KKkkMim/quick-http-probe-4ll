@@ -129,15 +129,20 @@
       ]
     },
     "assert_step": {
-      "type": "object",
-      "required": ["id", "action", "key", "expected"],
-      "additionalProperties": false,
-      "properties": {
-        "id": {"$ref": "#/$defs/step_id"},
-        "action": {"const": "assert"},
-        "key": {"$ref": "#/$defs/context_key"},
-        "expected": {}
-      }
+      "allOf": [
+        {"$ref": "#/$defs/step_control"},
+        {
+          "type": "object",
+          "required": ["id", "action", "key", "expected"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"$ref": "#/$defs/step_id"},
+            "action": {"const": "assert"},
+            "key": {"$ref": "#/$defs/context_key"},
+            "expected": {}
+          }
+        }
+      ]
     },
     "read_file_step": {
       "type": "object",
