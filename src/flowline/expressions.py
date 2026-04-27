@@ -46,3 +46,67 @@ class ExpressionError(ValueError):
 
 def parse_expression(body: str) -> tuple[str | int, ...]:
     """Parse the body of a ``${...}`` expression into path segments.
+
+    The expression must start with ``vars`` and may be followed by dict keys
+    (dot notation or bracket-quoted) and list indices. Returns an empty tuple
+    for the bare ``${vars}`` root reference.
+    """
+    text = body.strip()
+    if not text:
+        raise ExpressionError(body, "expression body is empty")
+    if text.startswith(("{", "}")) or "{" in text or "}" in text:
+        raise ExpressionError(body, "nested or unbalanced braces are not allowed")
+    match = _SEGMENT.match(text)
+    if match is None:
+        raise ExpressionError(body, "expression must start with an identifier")
+    root = match.group(0)
+    if root != ROOT:
+        raise ExpressionError(body, f"unsupported root '{root}'; expected '{ROOT}'")
+    rest = text[match.end():]
+    segments: list[str | int] = []
+    while rest:
+        if rest.startswith("."):
+            rest = rest[1:]
+            key = _SEGMENT.match(rest)
+            if key is None:
+                raise ExpressionError(body, "expected an identifier after '.'")
+            segments.append(key.group(0))
+            rest = rest[key.end():]
+        elif rest.startswith("["):
+            quoted = _QUOTED.match(rest)
+            if quoted is not None:
+                key_text = quoted.group(2)
+                if not key_text:
+                    raise ExpressionError(body, "bracket key must not be empty")
+                segments.append(key_text)
+                rest = rest[quoted.end():]
+                continue
+            index = _INDEX.match(rest)
+            if index is None:
+                raise ExpressionError(body, "bracket segment must be an index or a quoted key")
+            segments.append(int(index.group(1)))
+            rest = rest[index.end():]
+        else:
+            raise ExpressionError(body, f"unexpected character {rest[0]!r} in path")
+    return tuple(segments)
+
+
+def expression_keys(value: Any) -> frozenset[str]:
+    """Collect context root keys referenced by expressions in ``value``.
+
+    Also includes legacy ``{key}`` placeholders so static validation behaves
+    consistently for both syntaxes.
+    """
+    if isinstance(value, str):
+        keys: set[str] = set()
+        for match in EXPRESSION.finditer(value):
+            try:
+                segments = parse_expression(match.group(1))
+            except ExpressionError:
+                continue
+            if segments:
+                root = segments[0]
+                if isinstance(root, str):
+                    keys.add(root)
+        # Legacy placeholders are handled by context.placeholder_keys.
+        from .context import placeholder_keys
