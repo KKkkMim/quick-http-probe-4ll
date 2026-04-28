@@ -143,3 +143,121 @@ def expression_segments(value: Any) -> tuple[tuple[str | int, ...], ...]:
     return ()
 
 
+def find_unbalanced_expressions(value: Any) -> list[str]:
+    """Detect ``${`` openers or ``}`` closers that do not form a valid expression."""
+    if not isinstance(value, str):
+        if isinstance(value, list):
+            return [bad for item in value for bad in find_unbalanced_expressions(item)]
+        if isinstance(value, dict):
+            return [bad for item in value.values() for bad in find_unbalanced_expressions(item)]
+        return []
+    problems: list[str] = []
+    consumed: list[tuple[int, int]] = []
+    for match in EXPRESSION.finditer(value):
+        try:
+            parse_expression(match.group(1))
+        except ExpressionError:
+            problems.append(match.group(0))
+        consumed.append(match.span())
+    # Look for leftover '${' or stray '}' outside matched expressions.
+    cleaned = value
+    for start, end in reversed(consumed):
+        cleaned = cleaned[:start] + (" " * (end - start)) + cleaned[end:]
+    if "${" in cleaned or "}" in cleaned or "{" in cleaned:
+        problems.append(value)
+    return problems
+
+
+def resolve_expression_path(value: Any, segments: tuple[str | int, ...]) -> Any:
+    """Traverse ``value`` using parsed path segments.
+
+    Missing keys or out-of-range indices raise :class:`~flowline.errors.ContextError`
+    style failures via :class:`ExpressionError`.
+    """
+    current = value
+    for segment in segments:
+        if isinstance(segment, int):
+            if not isinstance(current, (list, tuple)) or segment >= len(current):
+                raise ExpressionError(".".join(map(str, segments)), f"index [{segment}] is out of range")
+            current = current[segment]
+        else:
+            if not isinstance(current, dict) or segment not in current:
+                raise ExpressionError(".".join(map(str, segments)), f"key '{segment}' is not defined")
+            current = current[segment]
+    return current
+
+
+def interpolate(
+    value: Any,
+    context: dict[str, Any],
+    *,
+    step_id: str = "expression",
+    action: str = "resolve",
+) -> Any:
+    """Resolve ``${vars...}`` expressions and ``{key}`` placeholders in ``value``.
+
+    A whole-string expression returns the original typed value (e.g. a dict or
+    int). Expressions embedded in longer text are stringified.
+    """
+    if isinstance(value, str):
+        full = EXPRESSION.fullmatch(value)
+        if full is not None:
+            segments = parse_expression(full.group(1))
+            try:
+                return resolve_expression_path(context, segments)
+            except ExpressionError as exc:
+                raise ContextError(step_id, action, exc.reason) from exc
+
+        def replace(match: re.Match[str]) -> str:
+            segments = parse_expression(match.group(1))
+            try:
+                resolved = resolve_expression_path(context, segments)
+            except ExpressionError as exc:
+                raise ContextError(step_id, action, exc.reason) from exc
+            return str(resolved)
+
+        return EXPRESSION.sub(replace, value)
+    if isinstance(value, list):
+        return [interpolate(item, context, step_id=step_id, action=action) for item in value]
+    if isinstance(value, dict):
+        return {
+            key: interpolate(item, context, step_id=step_id, action=action)
+            for key, item in value.items()
+        }
+    return value
+
+
+def validate_expressions(
+    value: Any,
+    *,
+    path: str = "$",
+    step_id: str | None = None,
+) -> None:
+    """Validate all ``${...}`` expressions in ``value``, raising ValidationError."""
+    bad = find_unbalanced_expressions(value)
+    if bad:
+        _fail_invalid(
+            f"{path} contains malformed expression(s): {', '.join(repr(item[:80]) for item in bad[:3])}",
+            path=path,
+            step_id=step_id,
+        )
+
+
+def _fail_invalid(message: str, *, path: str, step_id: str | None = None) -> None:
+    raise ValidationError(message, reason=REASON_INVALID_EXPRESSION, path=path, step_id=step_id)
+
+
+__all__ = [
+    "EXPRESSION",
+    "REASON_INVALID_EXPRESSION",
+    "ROOT",
+    "TEMPLATED_FIELDS",
+    "ExpressionError",
+    "expression_keys",
+    "expression_segments",
+    "find_unbalanced_expressions",
+    "interpolate",
+    "parse_expression",
+    "resolve_expression_path",
+    "validate_expressions",
+]
