@@ -110,3 +110,36 @@ def expression_keys(value: Any) -> frozenset[str]:
                     keys.add(root)
         # Legacy placeholders are handled by context.placeholder_keys.
         from .context import placeholder_keys
+
+        keys.update(placeholder_keys(value))
+        return frozenset(keys)
+    if isinstance(value, list):
+        return frozenset().union(*(expression_keys(item) for item in value)) if value else frozenset()
+    if isinstance(value, dict):
+        return frozenset().union(*(expression_keys(item) for item in value.values())) if value else frozenset()
+    return frozenset()
+
+
+def expression_segments(value: Any) -> tuple[tuple[str | int, ...], ...]:
+    """Return parsed path segments for all valid expressions in ``value``."""
+    if isinstance(value, str):
+        paths: list[tuple[str | int, ...]] = []
+        for match in EXPRESSION.finditer(value):
+            try:
+                paths.append(parse_expression(match.group(1)))
+            except ExpressionError:
+                continue
+        return tuple(paths)
+    if isinstance(value, list):
+        result: list[tuple[str | int, ...]] = []
+        for item in value:
+            result.extend(expression_segments(item))
+        return tuple(result)
+    if isinstance(value, dict):
+        result = []
+        for item in value.values():
+            result.extend(expression_segments(item))
+        return tuple(result)
+    return ()
+
+
