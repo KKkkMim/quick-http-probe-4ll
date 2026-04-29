@@ -13,7 +13,19 @@ SUPPORTED_ACTIONS: frozenset[str] = frozenset(
     {"echo", "set", "assert", "read_file", "write_file"}
 )
 STEP_FIELDS: frozenset[str] = frozenset(
-    {"id", "action", "message", "key", "value", "expected", "path"}
+    {
+        "id",
+        "action",
+        "message",
+        "key",
+        "value",
+        "expected",
+        "path",
+        "when",
+        "retries",
+        "retry_backoff",
+        "timeout",
+    }
 )
 
 
