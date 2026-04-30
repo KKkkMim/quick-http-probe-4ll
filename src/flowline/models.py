@@ -27,6 +27,71 @@ STEP_FIELDS: frozenset[str] = frozenset(
         "timeout",
     }
 )
+WORKFLOW_FIELDS: frozenset[str] = frozenset({"name", "steps", "vars"})
+
+MAX_RETRIES = 10
+MAX_TIMEOUT = 3600.0
+DEFAULT_RETRY_BACKOFF = 0.0
+
+
+def validate_retry_count(value: Any, step_id: str) -> int:
+    """Validate ``retries`` as an integer in ``[0, MAX_RETRIES]`` (no booleans)."""
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_RETRIES:
+        raise ValidationError(
+            f"step '{step_id}' field 'retries' must be an integer between 0 and {MAX_RETRIES}",
+            reason="INVALID_RETRIES",
+            path="$.steps",
+            step_id=step_id,
+        )
+    return value
+
+
+def validate_retry_backoff(value: Any, step_id: str) -> float:
+    """Validate ``retry_backoff`` as a finite number in ``[0, 60]`` (no booleans)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValidationError(
+            f"step '{step_id}' field 'retry_backoff' must be a number between 0 and 60",
+            reason="INVALID_RETRY_BACKOFF",
+            path="$.steps",
+            step_id=step_id,
+        )
+    number = float(value)
+    if not _finite(number) or not 0.0 <= number <= 60.0:
+        raise ValidationError(
+            f"step '{step_id}' field 'retry_backoff' must be a finite number between 0 and 60",
+            reason="INVALID_RETRY_BACKOFF",
+            path="$.steps",
+            step_id=step_id,
+        )
+    return number
+
+
+def validate_timeout(value: Any, step_id: str) -> float | None:
+    """Validate ``timeout`` as ``None`` or a positive finite number <= MAX_TIMEOUT."""
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValidationError(
+            f"step '{step_id}' field 'timeout' must be a number between 0 and {MAX_TIMEOUT:g}",
+            reason="INVALID_TIMEOUT",
+            path="$.steps",
+            step_id=step_id,
+        )
+    number = float(value)
+    if not _finite(number) or not 0.0 < number <= MAX_TIMEOUT:
+        raise ValidationError(
+            f"step '{step_id}' field 'timeout' must be a positive finite number <= {MAX_TIMEOUT:g}",
+            reason="INVALID_TIMEOUT",
+            path="$.steps",
+            step_id=step_id,
+        )
+    return number
+
+
+def _finite(number: float) -> bool:
+    import math
+
+    return math.isfinite(number)
 
 
 @dataclass(frozen=True)
