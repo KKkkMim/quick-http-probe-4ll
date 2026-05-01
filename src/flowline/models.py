@@ -167,6 +167,10 @@ class Step:
             value=data.get("value"),
             expected=data.get("expected"),
             path=data.get("path"),
+            when=data.get("when"),
+            retries=data.get("retries", 0),
+            retry_backoff=data.get("retry_backoff", DEFAULT_RETRY_BACKOFF),
+            timeout=data.get("timeout"),
         )
 
     def to_dict(self) -> dict[str, Any]:
