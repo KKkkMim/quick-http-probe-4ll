@@ -138,6 +138,11 @@ class Step:
         if self.action in ("read_file", "write_file"):
             if not isinstance(self.path, str) or not self.path.strip():
                 raise ValidationError(f"step '{self.id}' requires a non-empty string 'path'")
+        if self.when is not None and not isinstance(self.when, str):
+            raise ValidationError(f"step '{self.id}' field 'when' must be a string")
+        validate_retry_count(self.retries, self.id)
+        validate_retry_backoff(self.retry_backoff, self.id)
+        validate_timeout(self.timeout, self.id)
 
     @classmethod
     def from_dict(cls, data: Any) -> Step:
