@@ -104,8 +104,10 @@ class Step:
     - ``read_file`` reads ``path`` as UTF-8 text into ``key``.
     - ``write_file`` writes ``message`` as UTF-8 text to ``path``.
 
-    String values, ``message``, ``expected`` and ``path`` support ``{key}``
-    placeholders resolved from the context.
+    Whole-string ``${vars.path}`` expressions preserve the original typed value.
+    Embedded expressions and ``{key}`` placeholders are stringified. ``when``
+    gates execution with a truthy expression/placeholder; ``retries``,
+    ``retry_backoff`` and ``timeout`` control failure handling.
     """
 
     id: str
