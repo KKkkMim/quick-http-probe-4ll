@@ -117,6 +117,10 @@ class Step:
     value: Any = None
     expected: Any = None
     path: str | None = None
+    when: str | None = None
+    retries: int = 0
+    retry_backoff: float = DEFAULT_RETRY_BACKOFF
+    timeout: float | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.id, str) or not self.id.strip():
