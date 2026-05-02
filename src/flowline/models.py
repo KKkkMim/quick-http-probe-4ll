@@ -173,7 +173,7 @@ class Step:
             timeout=data.get("timeout"),
         )
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self, *, include_defaults: bool = False) -> dict[str, Any]:
         result: dict[str, Any] = {"id": self.id, "action": self.action}
         if self.action == "echo":
             result["message"] = self.message
