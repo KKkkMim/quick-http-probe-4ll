@@ -189,6 +189,14 @@ class Step:
         elif self.action == "write_file":
             result["path"] = self.path
             result["message"] = self.message
+        if self.when is not None:
+            result["when"] = self.when
+        if include_defaults or self.retries != 0:
+            result["retries"] = self.retries
+        if include_defaults or self.retry_backoff != DEFAULT_RETRY_BACKOFF:
+            result["retry_backoff"] = self.retry_backoff
+        if self.timeout is not None:
+            result["timeout"] = self.timeout
         return result
 
 
