@@ -219,6 +219,12 @@ class Workflow:
             raise ValidationError("workflow 'name' must be a non-empty string")
         if isinstance(self.steps, (str, bytes)) or not isinstance(self.steps, (tuple, list)):
             raise ValidationError("workflow 'steps' must be a list")
+        if self.vars is None:
+            vars_dict: dict[str, Any] = {}
+        elif isinstance(self.vars, dict):
+            vars_dict = dict(self.vars)
+        else:
+            raise ValidationError("workflow 'vars' must be a JSON object")
         steps = tuple(Step.from_dict(step) if isinstance(step, dict) else step for step in self.steps)
         for step in steps:
             if not isinstance(step, Step):
