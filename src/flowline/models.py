@@ -237,6 +237,7 @@ class Workflow:
         if self.base_dir is not None and not isinstance(self.base_dir, Path):
             raise ValidationError("workflow 'base_dir' must be a Path or None")
         object.__setattr__(self, "steps", steps)
+        object.__setattr__(self, "vars", vars_dict)
 
     @classmethod
     def from_dict(cls, data: Any, *, base_dir: Path | None = None) -> Workflow:
