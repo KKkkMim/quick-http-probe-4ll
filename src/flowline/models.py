@@ -256,6 +256,7 @@ class Workflow:
             name=data["name"],
             steps=tuple(Step.from_dict(s) for s in data["steps"]),
             base_dir=base_dir,
+            vars=data.get("vars", {}),
         )
 
     def to_dict(self) -> dict[str, Any]:
