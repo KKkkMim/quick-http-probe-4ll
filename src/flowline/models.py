@@ -243,7 +243,7 @@ class Workflow:
     def from_dict(cls, data: Any, *, base_dir: Path | None = None) -> Workflow:
         if not isinstance(data, dict):
             raise ValidationError("workflow configuration must be a JSON object")
-        unknown = set(data) - {"name", "steps"}
+        unknown = set(data) - WORKFLOW_FIELDS
         if unknown:
             raise ValidationError(
                 f"workflow contains unknown field(s): {', '.join(sorted(unknown))}"
