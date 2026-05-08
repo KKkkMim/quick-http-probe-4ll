@@ -259,8 +259,14 @@ class Workflow:
             vars=data.get("vars", {}),
         )
 
-    def to_dict(self) -> dict[str, Any]:
-        return {"name": self.name, "steps": [step.to_dict() for step in self.steps]}
+    def to_dict(self, *, include_defaults: bool = False) -> dict[str, Any]:
+        result: dict[str, Any] = {
+            "name": self.name,
+            "steps": [step.to_dict(include_defaults=include_defaults) for step in self.steps],
+        }
+        if self.vars:
+            result["vars"] = dict(self.vars)
+        return result
 
 
 @dataclass(frozen=True)
