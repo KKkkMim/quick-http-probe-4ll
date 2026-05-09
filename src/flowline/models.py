@@ -276,6 +276,8 @@ class StepResult:
     step_id: str
     action: Action
     output: str = ""
+    skipped: bool = False
+    attempts: int = 1
 
     def to_dict(self) -> dict[str, Any]:
         return {"step_id": self.step_id, "action": self.action, "output": self.output}
