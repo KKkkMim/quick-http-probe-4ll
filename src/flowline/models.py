@@ -280,7 +280,16 @@ class StepResult:
     attempts: int = 1
 
     def to_dict(self) -> dict[str, Any]:
-        return {"step_id": self.step_id, "action": self.action, "output": self.output}
+        result: dict[str, Any] = {
+            "step_id": self.step_id,
+            "action": self.action,
+            "output": self.output,
+        }
+        if self.skipped:
+            result["skipped"] = True
+        if self.attempts != 1:
+            result["attempts"] = self.attempts
+        return result
 
 
 @dataclass(frozen=True)
