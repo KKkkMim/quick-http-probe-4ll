@@ -228,7 +228,13 @@ def _validate_schema(
         item_schema = schema.get("items")
         if isinstance(item_schema, dict):
             for index, item in enumerate(instance):
-                _validate_schema(item, item_schema, f"{path}[{index}]", root)
+                _validate_schema(
+                    item,
+                    item_schema,
+                    f"{path}[{index}]",
+                    root,
+                    step_id=step_id if index == 0 and step_id is None else step_id,
+                )
         elif isinstance(item_schema, list):
             for index, (item, sub_schema) in enumerate(zip(instance, item_schema)):
                 _validate_schema(item, sub_schema, f"{path}[{index}]", root)
