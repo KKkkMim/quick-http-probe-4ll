@@ -138,6 +138,38 @@ def _validate_schema(
         _validate_schema(instance, _resolve_ref(schema["$ref"], root), path, root, step_id=step_id)
         return
 
+    if "allOf" in schema:
+        for sub_schema in schema["allOf"]:
+            _validate_schema(instance, sub_schema, path, root, step_id=step_id)
+
+    numeric = schema.get("exclusiveMinimum")
+    if numeric is not None and isinstance(instance, (int, float)) and not isinstance(instance, bool):
+        if instance <= numeric:
+            _fail(
+                f"{path} must be greater than {numeric}",
+                path=path,
+                reason=REASON_INVALID_ARGUMENT,
+                step_id=step_id,
+            )
+    maximum = schema.get("maximum")
+    if maximum is not None and isinstance(instance, (int, float)) and not isinstance(instance, bool):
+        if instance > maximum:
+            _fail(
+                f"{path} must be at most {maximum}",
+                path=path,
+                reason=REASON_INVALID_ARGUMENT,
+                step_id=step_id,
+            )
+    minimum = schema.get("minimum")
+    if minimum is not None and isinstance(instance, (int, float)) and not isinstance(instance, bool):
+        if instance < minimum:
+            _fail(
+                f"{path} must be at least {minimum}",
+                path=path,
+                reason=REASON_INVALID_ARGUMENT,
+                step_id=step_id,
+            )
+
     if "const" in schema and instance != schema["const"]:
         _fail(
             f"{path} must be {schema['const']!r}",
