@@ -1,4 +1,4 @@
-"""JSON configuration loading for Flowline workflows."""
+"""JSON configuration loading and default merging for Flowline workflows."""
 
 from __future__ import annotations
 
