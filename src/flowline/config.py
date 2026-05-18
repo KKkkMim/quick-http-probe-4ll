@@ -60,6 +60,7 @@ def parse_workflow(
     source: str = "<memory>",
     base_dir: Path | None = None,
     known_keys: frozenset[str] | set[str] | None = None,
+    allow_empty_steps: bool = False,
 ) -> Workflow:
     """Validate a decoded JSON object against the schema and build a :class:`Workflow`."""
     validate_data(data, base_dir=base_dir, known_keys=known_keys)
