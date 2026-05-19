@@ -62,8 +62,11 @@ def parse_workflow(
     known_keys: frozenset[str] | set[str] | None = None,
     allow_empty_steps: bool = False,
 ) -> Workflow:
-    """Validate a decoded JSON object against the schema and build a :class:`Workflow`."""
-    validate_data(data, base_dir=base_dir, known_keys=known_keys)
+    """Validate a decoded JSON object against the schema and build a :class:`Workflow`.
+
+    Validation failures are re-raised with ``source`` included in the message
+    while preserving the stable ``reason``, ``path`` and ``step_id`` fields.
+    """
     try:
         return Workflow.from_dict(data, base_dir=base_dir)
     except ValidationError as exc:
