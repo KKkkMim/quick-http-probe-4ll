@@ -68,6 +68,12 @@ def parse_workflow(
     while preserving the stable ``reason``, ``path`` and ``step_id`` fields.
     """
     try:
+        validate_data(
+            data,
+            base_dir=base_dir,
+            known_keys=known_keys,
+            allow_empty_steps=allow_empty_steps,
+        )
         return Workflow.from_dict(data, base_dir=base_dir)
     except ValidationError as exc:
         raise ValidationError(
