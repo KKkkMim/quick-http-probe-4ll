@@ -95,7 +95,9 @@ def load_workflow(
     """Read and validate a workflow JSON file.
 
     The parent directory of ``path`` is attached as ``base_dir`` so relative
-    file paths in steps resolve next to the workflow definition.
+    file paths in steps resolve next to the workflow definition. When
+    ``merge_defaults`` or ``defaults`` is supplied, the decoded object is
+    merged over the default configuration before validation.
     """
     config_path = Path(path)
     try:
