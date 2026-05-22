@@ -110,6 +110,8 @@ def load_workflow(
         data = validate_json_syntax(raw, source=str(config_path))
     except ConfigError as exc:
         raise ConfigError(str(exc), reason=REASON_INVALID_JSON) from exc
+    if merge_defaults or defaults is not None:
+        data = merge_default_config(data, defaults=defaults)
     base_dir = config_path.resolve().parent
     validate_data(data, base_dir=base_dir, known_keys=known_keys)
     return parse_workflow(
