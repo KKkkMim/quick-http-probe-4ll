@@ -113,7 +113,6 @@ def load_workflow(
     if merge_defaults or defaults is not None:
         data = merge_default_config(data, defaults=defaults)
     base_dir = config_path.resolve().parent
-    validate_data(data, base_dir=base_dir, known_keys=known_keys)
     return parse_workflow(
         data,
         source=str(config_path),
