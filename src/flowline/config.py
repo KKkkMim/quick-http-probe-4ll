@@ -118,6 +118,7 @@ def load_workflow(
         source=str(config_path),
         base_dir=base_dir,
         known_keys=known_keys,
+        allow_empty_steps=allow_empty_steps,
     )
 
 
