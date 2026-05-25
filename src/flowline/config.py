@@ -122,6 +122,10 @@ def load_workflow(
     )
 
 
-def load_default_workflow() -> Workflow:
+def load_default_workflow(
+    *,
+    known_keys: frozenset[str] | set[str] | None = None,
+    allow_empty_steps: bool = False,
+) -> Workflow:
     """Load the bundled ``config/default.json`` workflow."""
     return load_workflow(DEFAULT_CONFIG_PATH)
