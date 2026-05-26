@@ -128,4 +128,8 @@ def load_default_workflow(
     allow_empty_steps: bool = False,
 ) -> Workflow:
     """Load the bundled ``config/default.json`` workflow."""
-    return load_workflow(DEFAULT_CONFIG_PATH)
+    return load_workflow(
+        DEFAULT_CONFIG_PATH,
+        known_keys=known_keys,
+        allow_empty_steps=allow_empty_steps,
+    )
