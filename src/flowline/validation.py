@@ -135,7 +135,14 @@ def _validate_schema(
 ) -> None:
     """Validate ``instance`` against the supported subset of JSON Schema."""
     if "$ref" in schema:
-        _validate_schema(instance, _resolve_ref(schema["$ref"], root), path, root, step_id=step_id)
+        _validate_schema(
+            instance,
+            _resolve_ref(schema["$ref"], root),
+            path,
+            root,
+            step_id=step_id,
+            allow_empty_steps=allow_empty_steps,
+        )
         return
 
     if "allOf" in schema:
