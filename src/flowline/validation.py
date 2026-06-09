@@ -147,7 +147,14 @@ def _validate_schema(
 
     if "allOf" in schema:
         for sub_schema in schema["allOf"]:
-            _validate_schema(instance, sub_schema, path, root, step_id=step_id)
+            _validate_schema(
+                instance,
+                sub_schema,
+                path,
+                root,
+                step_id=step_id,
+                allow_empty_steps=allow_empty_steps,
+            )
 
     numeric = schema.get("exclusiveMinimum")
     if numeric is not None and isinstance(instance, (int, float)) and not isinstance(instance, bool):
