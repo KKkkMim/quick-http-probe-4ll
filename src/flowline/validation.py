@@ -226,12 +226,13 @@ def _validate_schema(
 
     if isinstance(instance, list):
         if "minItems" in schema and len(instance) < schema["minItems"]:
-            _fail(
-                f"{path} must contain at least {schema['minItems']} item(s)",
-                path=path,
-                reason=REASON_EMPTY_WORKFLOW if path == "$.steps" else REASON_INVALID_ARGUMENT,
-                step_id=step_id,
-            )
+            if not (allow_empty_steps and path == "$.steps" and len(instance) == 0):
+                _fail(
+                    f"{path} must contain at least {schema['minItems']} item(s)",
+                    path=path,
+                    reason=REASON_EMPTY_WORKFLOW if path == "$.steps" else REASON_INVALID_ARGUMENT,
+                    step_id=step_id,
+                )
         if "maxItems" in schema and len(instance) > schema["maxItems"]:
             _fail(
                 f"{path} must contain at most {schema['maxItems']} item(s)",
