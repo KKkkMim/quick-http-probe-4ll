@@ -249,6 +249,7 @@ def _validate_schema(
                     f"{path}[{index}]",
                     root,
                     step_id=step_id if index == 0 and step_id is None else step_id,
+                    allow_empty_steps=allow_empty_steps,
                 )
         elif isinstance(item_schema, list):
             for index, (item, sub_schema) in enumerate(zip(instance, item_schema)):
