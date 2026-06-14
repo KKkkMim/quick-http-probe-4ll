@@ -283,6 +283,7 @@ def _validate_schema(
                     f"{path}.{key}",
                     root,
                     step_id=step_id if key != "id" else str(instance[key]),
+                    allow_empty_steps=allow_empty_steps,
                 )
 
     if "oneOf" in schema:
