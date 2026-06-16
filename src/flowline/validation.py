@@ -285,6 +285,10 @@ def _validate_schema(
                     step_id=step_id if key != "id" else str(instance[key]),
                     allow_empty_steps=allow_empty_steps,
                 )
+        if schema.get("additionalProperties") is True:
+            for key, value in instance.items():
+                if key not in properties:
+                    _check_json_value(value, f"{path}.{key}", step_id=step_id)
 
     if "oneOf" in schema:
         matches = 0
