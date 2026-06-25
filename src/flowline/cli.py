@@ -8,7 +8,7 @@ import io
 import json
 import sys
 from pathlib import Path
-from typing import Sequence
+from typing import Callable, Sequence, TextIO
 
 from . import __version__
 from .config import load_default_workflow, load_workflow
