@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Callable, Sequence, TextIO
 
 from . import __version__
-from .config import load_default_workflow, load_workflow
+from .config import DEFAULT_CONFIG_PATH, load_default_workflow, load_workflow
 from .errors import EXIT_OK, EXIT_USAGE, FlowlineError, StepExecutionError, exit_code_for
 from .executor import SequentialExecutor
 from .planner import plan_workflow
