@@ -19,6 +19,9 @@ from .planner import plan_workflow
 
 DEFAULT_CONFIG = "config/default.json"
 
+WorkflowLoader = Callable[[str | Path], Workflow]
+ExecutorFactory = Callable[..., SequentialExecutor]
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
