@@ -14,6 +14,7 @@ from . import __version__
 from .config import DEFAULT_CONFIG_PATH, load_default_workflow, load_workflow
 from .errors import EXIT_OK, EXIT_USAGE, FlowlineError, StepExecutionError, exit_code_for
 from .executor import SequentialExecutor
+from .models import Workflow
 from .planner import plan_workflow
 
 DEFAULT_CONFIG = "config/default.json"
