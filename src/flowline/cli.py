@@ -58,7 +58,33 @@ def _format_error(exc: FlowlineError) -> str:
     return f"error [{exc.error_code}]: {exc}"
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def load_cli_workflow(config: str, *, loader: WorkflowLoader | None = None) -> Workflow:
+    """Resolve the CLI ``--config`` value, falling back to the bundled default.
+
+    ``loader`` allows tests and embedders to inject workflow loading without
+    touching the filesystem.
+    """
+    if config == DEFAULT_CONFIG and not Path(config).is_file():
+        return loader(DEFAULT_CONFIG_PATH) if loader is not None else load_default_workflow()
+    return loader(config) if loader is not None else load_workflow(config)
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    stdout: TextIO | None = None,
+    stderr: TextIO | None = None,
+    loader: WorkflowLoader | None = None,
+    executor_factory: ExecutorFactory | None = None,
+) -> int:
+    """Run the CLI and return a stable process exit status.
+
+    ``stdout``, ``stderr``, ``loader`` and ``executor_factory`` are injectable
+    so the full CLI path can be exercised in-process without global stream
+    mutation or fixture files on disk.
+    """
+    out = stdout if stdout is not None else sys.stdout
+    err = stderr if stderr is not None else sys.stderr
     parser = build_parser()
     try:
         args = parser.parse_args(argv)
