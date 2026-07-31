@@ -92,12 +92,10 @@ def main(
     except SystemExit as exc:
         return EXIT_OK if exc.code == 0 else EXIT_USAGE
     try:
-        if args.config == DEFAULT_CONFIG and not Path(args.config).is_file():
-            workflow = load_default_workflow()
-        else:
-            workflow = load_workflow(args.config)
-        executor = SequentialExecutor(
-            output=io.StringIO() if args.json_output else None,
+        workflow = load_cli_workflow(args.config, loader=loader)
+        factory: ExecutorFactory = executor_factory if executor_factory is not None else SequentialExecutor
+        executor = factory(
+            output=io.StringIO() if args.json_output else out,
             verbose=args.verbose,
         )
         plan = plan_workflow(workflow, registry=executor.registry)
