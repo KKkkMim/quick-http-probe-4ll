@@ -101,7 +101,7 @@ def main(
         plan = plan_workflow(workflow, registry=executor.registry)
         result = executor.run(plan)
     except FlowlineError as exc:
-        print(_format_error(exc), file=sys.stderr)
+        print(_format_error(exc), file=err)
         return exit_code_for(exc)
 
     if args.verbose:
