@@ -108,7 +108,7 @@ def main(
         for step_result in result.step_results:
             print(
                 f"[{step_result.step_id}] {step_result.action}: {step_result.output}",
-                file=sys.stderr,
+                file=err,
             )
         print(
             f"workflow '{result.workflow_name}' completed: {len(result.step_results)} step(s)",
