@@ -112,7 +112,7 @@ def main(
             )
         print(
             f"workflow '{result.workflow_name}' completed: {len(result.step_results)} step(s)",
-            file=sys.stderr,
+            file=err,
         )
     if args.json_output:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
