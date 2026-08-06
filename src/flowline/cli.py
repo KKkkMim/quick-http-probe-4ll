@@ -115,8 +115,8 @@ def main(
             file=err,
         )
     if args.json_output:
-        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
-    return 0
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2), file=out)
+    return EXIT_OK
 
 
 if __name__ == "__main__":
