@@ -80,6 +80,14 @@ def validate_json_syntax(raw: str, *, source: str = "<memory>") -> Any:
     def _reject_constant(token: str) -> Any:
         raise ValueError(f"non-standard JSON constant '{token}'")
 
+    def _reject_object_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate JSON key '{key}'")
+            result[key] = value
+        return result
+
     try:
         return json.loads(raw, parse_constant=_reject_constant)
     except (json.JSONDecodeError, ValueError) as exc:
