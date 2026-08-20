@@ -89,7 +89,11 @@ def validate_json_syntax(raw: str, *, source: str = "<memory>") -> Any:
         return result
 
     try:
-        return json.loads(raw, parse_constant=_reject_constant)
+        return json.loads(
+            raw,
+            parse_constant=_reject_constant,
+            object_pairs_hook=_reject_object_pairs,
+        )
     except (json.JSONDecodeError, ValueError) as exc:
         raise ConfigError(
             f"invalid JSON in '{source}': {exc}",
