@@ -196,7 +196,7 @@ def _validate_schema(
                 step_id=step_id,
             )
 
-    if "const" in schema and instance != schema["const"]:
+    if "const" in schema and (type(instance) is not type(schema["const"]) or instance != schema["const"]):
         _fail(
             f"{path} must be {schema['const']!r}",
             path=path,
