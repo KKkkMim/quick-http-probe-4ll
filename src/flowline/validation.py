@@ -218,7 +218,7 @@ def _validate_schema(
             )
 
     if isinstance(instance, str):
-        if "minLength" in schema and len(instance) < schema["minLength"] and not instance.strip():
+        if "minLength" in schema and len(instance) < schema["minLength"]:
             _fail(f"{path} must not be blank", path=path, reason=REASON_INVALID_ARGUMENT, step_id=step_id)
         if "maxLength" in schema and len(instance) > schema["maxLength"]:
             _fail(
