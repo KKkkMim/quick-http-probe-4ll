@@ -307,7 +307,14 @@ def _validate_schema(
         errors: list[str] = []
         for sub_schema in schema["oneOf"]:
             try:
-                _validate_schema(instance, sub_schema, path, root, allow_empty_steps=allow_empty_steps)
+                _validate_schema(
+                    instance,
+                    sub_schema,
+                    path,
+                    root,
+                    step_id=step_id,
+                    allow_empty_steps=allow_empty_steps,
+                )
             except ValidationError as exc:
                 errors.append(exc.reason)
             else:
