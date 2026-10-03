@@ -89,6 +89,7 @@
     },
     "step_control": {
       "type": "object",
+      "description": "Shared control fields mixed into every step definition via allOf. Each concrete step definition enforces additionalProperties: false.",
       "properties": {
         "when": {"$ref": "#/$defs/when"},
         "retries": {"$ref": "#/$defs/retries"},
