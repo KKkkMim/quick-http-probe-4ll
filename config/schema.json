@@ -95,8 +95,7 @@
         "retries": {"$ref": "#/$defs/retries"},
         "retry_backoff": {"$ref": "#/$defs/retry_backoff"},
         "timeout": {"$ref": "#/$defs/timeout"}
-      },
-      "additionalProperties": false
+      }
     },
     "echo_step": {
       "allOf": [
