@@ -30,7 +30,7 @@ from .planner import ExecutionPlan, StepPlan, plan_workflow
 from .steps.registry import StepRegistry, default_registry
 from .validation import check_path_safety, validate_data, validate_json_syntax, validate_workflow
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "EXIT_CONFIG",
