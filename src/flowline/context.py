@@ -110,7 +110,8 @@ class ExecutionContext:
         return self.data[key]
 
     def set(self, key: str, value: Any) -> None:
-        self.data[key] = value
+        """Replace the entire context with a single key/value pair."""
+        self.data = {key: value}
 
     def snapshot(self) -> dict[str, Any]:
         return dict(self.data)
