@@ -125,8 +125,13 @@ class Step:
     def __post_init__(self) -> None:
         if not isinstance(self.id, str) or not self.id.strip():
             raise ValidationError("step 'id' must be a non-empty string")
-        if not isinstance(self.action, str) or not self.action.strip():
-            raise ValidationError(f"step '{self.id}' requires a non-empty action name")
+        if not isinstance(self.action, str) or self.action not in SUPPORTED_ACTIONS:
+            raise ValidationError(
+                f"step '{self.id}' has unsupported action {self.action!r}; "
+                f"expected one of {', '.join(sorted(SUPPORTED_ACTIONS))}",
+                reason="UNSUPPORTED_ACTION",
+                step_id=self.id,
+            )
 
         if self.action in ("echo", "write_file") and not isinstance(self.message, str):
             raise ValidationError(f"step '{self.id}' requires a string 'message'")
