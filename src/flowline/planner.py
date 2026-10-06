@@ -51,14 +51,14 @@ class ExecutionPlan:
 
     @property
     def required_keys(self) -> frozenset[str]:
-        """Context keys that must be supplied in the initial context."""
-        available = set(self.known_keys)
-        required: set[str] = set()
-        for item in self.steps:
-            missing = item.dependencies - available
-            required.update(missing)
-            available.update(item.writes)
-        return frozenset(required)
+        """Context keys read by steps that are never written by the workflow."""
+        produced = self.produces
+        return frozenset(
+            key
+            for item in self.steps
+            for key in item.reads
+            if key not in produced and key not in self.known_keys
+        )
 
 
 def _step_reads(step: Step) -> frozenset[str]:
