@@ -302,6 +302,17 @@ def _validate_schema(
                 if key not in properties:
                     _check_json_value(value, f"{path}.{key}", step_id=step_id)
 
+        if "allOf" in schema:
+            for sub_schema in schema["allOf"]:
+                _validate_schema(
+                    instance,
+                    sub_schema,
+                    path,
+                    root,
+                    step_id=step_id,
+                    allow_empty_steps=allow_empty_steps,
+                )
+
     if "oneOf" in schema:
         matches = 0
         errors: list[str] = []
