@@ -402,7 +402,7 @@ def _describe_step_failure(instance: Any, path: str, errors: list[str]) -> None:
                 step_id=step_id,
             )
     _fail(
-        f"{path} is not a valid '{action}' step ({'; '.join(errors)})",
+        f"{path} is not a valid '{action}' step ({'; '.join(dict.fromkeys(errors))})",
         path=path,
         reason=REASON_INVALID_ARGUMENT,
         step_id=step_id,
