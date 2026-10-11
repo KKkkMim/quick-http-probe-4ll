@@ -89,8 +89,8 @@ def main(
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         try:
             args = parser.parse_args(argv)
-    except SystemExit as exc:
-        return EXIT_OK if exc.code == 0 else EXIT_USAGE
+        except SystemExit as exc:
+            return EXIT_OK if exc.code == 0 else EXIT_USAGE
     try:
         workflow = load_cli_workflow(args.config, loader=loader)
         factory: ExecutorFactory = executor_factory if executor_factory is not None else SequentialExecutor
